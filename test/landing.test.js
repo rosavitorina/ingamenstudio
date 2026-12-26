@@ -421,6 +421,16 @@ test('o título fica em três linhas em qualquer largura', async () => {
   });
 });
 
+// uma chave de @media sem fechar deixava a comparação, o "como foi feito" e o rodapé sem estilo no computador
+test('comparação, "como foi feito" e rodapé têm estilo também no computador', () => comLanding({}, async ({ page }) => {
+  const cor = (sel, p) => page.$eval(sel, (e, p) => getComputedStyle(e)[p], p);
+  assert.equal(await cor('#comparar', 'backgroundColor'), 'rgb(255, 250, 246)');
+  assert.notEqual(await cor('#comparar tbody td', 'backgroundColor'), 'rgba(0, 0, 0, 0)', 'coluna do Ingamen em destaque');
+  assert.equal(await cor('#comparar table', 'borderCollapse'), 'collapse');
+  assert.equal(await cor('#feito', 'paddingTop'), '120px');
+  assert.notEqual(await cor('footer', 'backgroundColor'), 'rgba(0, 0, 0, 0)', 'rodapé');
+}));
+
 test('comparação: três ferramentas, com o que o Studio não faz e a data do levantamento', () => comLanding({}, async ({ page }) => {
   assert.deepEqual(await page.$$eval('#comparar thead th', ts => ts.map(t => t.textContent)), ['Ingamen Studio', 'Figma', 'Webflow']);
   const t = await page.textContent('#comparar');
