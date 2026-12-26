@@ -1,0 +1,16 @@
+{
+  "name": "Ingamen Studio",
+  "short_name": "Ingamen",
+  "description": "Estúdio de telas que abre direto no navegador, sem build, e funciona offline depois da primeira visita.",
+  "lang": "pt-BR",
+  "start_url": "editor-telas/",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0e0b0c",
+  "theme_color": "#3a0a16",
+  "icons": [
+    { "src": "marca/icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "marca/icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "marca/icone-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

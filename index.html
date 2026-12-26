@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ingamen Studio · Editor de telas grátis: importe e edite qualquer site</title>
+<link rel="canonical" href="https://ingamenstudio.com.br/">
+<meta name="description" content="Importe e edite qualquer site da internet direto no navegador, sem login: cole o link, mexa nas telas e nos textos e exporte. Também abre arquivos do computador e repositórios do GitHub.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ingamen Studio">
+<meta property="og:title" content="Ingamen Studio · Editor de telas grátis: importe e edite qualquer site">
+<meta property="og:description" content="Importe e edite qualquer site da internet direto no navegador, sem login: cole o link, mexa nas telas e nos textos e exporte. Também abre arquivos do computador e repositórios do GitHub.">
+<meta property="og:url" content="https://ingamenstudio.com.br/">
+<meta property="og:image" content="https://ingamenstudio.com.br/docs/prints/importar.png">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="900">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://ingamenstudio.com.br/#org", "name": "Ingamen Studio", "url": "https://ingamenstudio.com.br/", "logo": "https://ingamenstudio.com.br/marca/icone-512.png", "sameAs": ["https://github.com/rosavitorina/ingamenstudio"]}, {"@type": "WebSite", "name": "Ingamen Studio", "alternateName": ["Ingamen", "ingamenstudio"], "url": "https://ingamenstudio.com.br/", "publisher": {"@id": "https://ingamenstudio.com.br/#org"}, "inLanguage": "pt-BR"}, {"@type": ["WebApplication", "SoftwareApplication"], "name": "Ingamen Studio", "alternateName": ["Ingamen", "ingamenstudio"], "url": "https://ingamenstudio.com.br/editor-telas/", "applicationCategory": "DesignApplication", "operatingSystem": "Navegador", "browserRequirements": "Requer um navegador atual com JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "BRL"}, "inLanguage": "pt-BR", "description": "Editor de telas no navegador, sem login: importe qualquer site pelo link, do GitHub ou do computador, edite e exporte HTML limpo.", "publisher": {"@id": "https://ingamenstudio.com.br/#org"}}]}</script>
+<link rel="stylesheet" href="marca/tema.css">
+<style>
+/* Fontes orientais (SIL Open Font License, ver marca/fontes/OFL-*.txt), recortadas só com os caracteres que a página usa */
+@font-face{font-family:Mincho;src:url("marca/fontes/mincho-500.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:Mincho;src:url("marca/fontes/mincho-800.woff2") format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:Dela;src:url("marca/fontes/dela-400.woff2") format("woff2");font-weight:400;font-display:swap}
+:root{
+  --serifa:Mincho,"Yu Mincho","Hiragino Mincho ProN",Georgia,serif;
+  --bloco:Dela,"Arial Black",Impact,sans-serif;
+  --nome:"Courier Prime Logo","Courier New",monospace;
+  --marfim:#fffaf6; --marfim2:#f1e5df; --hanko:#d8343f; --hanko-tinta:#b0232f;
+  --palco-a:#5b3a48; --palco-b:#3d2531; --palco-c:#29171f; --palco-d:#160b10;
+  --flores:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='%23f7c6d3' fill-opacity='.07'%3E%3Cg transform='translate(40 46)'%3E%3Cpath id='p' d='M0-2C-5-10-4-17 0-19 4-17 5-10 0-2Z'/%3E%3Cuse href='%23p' transform='rotate(72)'/%3E%3Cuse href='%23p' transform='rotate(144)'/%3E%3Cuse href='%23p' transform='rotate(216)'/%3E%3Cuse href='%23p' transform='rotate(288)'/%3E%3C/g%3E%3Cpath d='M128 120c-4-6-3-11 0-13 3 2 4 7 0 13Z' transform='rotate(25 128 120)'/%3E%3Cpath d='M96 150c-3-5-2-9 0-10 2 1 3 5 0 10Z' transform='rotate(-40 96 150)'/%3E%3C/g%3E%3C/svg%3E");
+  --largura:1240px; --destaque:#f45f73;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:500 1.0625rem/1.65 var(--serifa);color:var(--tinta);background:var(--papel);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+code{font-family:var(--mono);font-size:.9em}
+.miolo{position:relative;max-width:var(--largura);margin:0 auto;padding:0 32px}
+.mono{font:600 .6875rem/1.5 var(--mono);letter-spacing:.18em;text-transform:uppercase}
+
+.pular{position:absolute;left:-999px;top:8px;background:var(--branco);color:var(--tinta);padding:10px 14px;border-radius:8px;z-index:10;font:700 1rem var(--fonte)}
+.pular:focus{left:8px}
+:focus-visible{outline:3px solid var(--bordo);outline-offset:3px}
+[hidden]{display:none!important}
+.pular:focus-visible,.palco :focus-visible,.mesa-faixa :focus-visible,#feito :focus-visible,footer :focus-visible{outline-color:var(--sakura)}
+
+/* ===== logo ===== */
+.logo{display:inline-flex;align-items:center;gap:.25em;color:var(--sakura-claro)}
+.logo .marca{width:1em;height:1em;flex:none;overflow:visible}
+.logo .moldura{fill:none;stroke:var(--sakura);stroke-width:3.2;stroke-linecap:round}
+.logo .p1{fill:var(--sakura);stroke:var(--sakura);stroke-width:.8;stroke-linejoin:round}
+.logo .p2{fill:#f0625f;stroke:#f0625f;stroke-width:.8;stroke-linejoin:round}
+.logo .flor{transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.logo:hover .flor{transform:rotate(120deg)}
+.logo .nome{font:700 1em/1 var(--nome);letter-spacing:.06em;text-shadow:0 -2px 0 #000c,0 2px 0 #ffffff30}
+.logo .nome .st{font-size:.42em;letter-spacing:.16em;margin-left:.55em;color:var(--sakura)}
+.cabeca .logo .nome{display:inline-flex;flex-direction:column}
+.cabeca .logo .nome .ig{position:relative}
+.cabeca .logo .nome .ig::before{content:"in";position:absolute;left:0;top:0;color:var(--destaque);text-shadow:none}   /* só a cor do "in": no HTML a palavra fica inteira, para buscadores e leitores de texto */
+.cabeca .logo .nome .st{width:0;white-space:nowrap;margin:0;padding:0 0 0 .6em;font-size:.23em;letter-spacing:3.05em}   /* "studio" ocupa a largura de "ingamen": s sob o i, o sob o n */
+
+/* ===== capa (topo) ===== */
+.palco{position:relative;overflow:hidden;color:var(--sakura-claro);background-color:var(--preto);
+  background-image:var(--flores),radial-gradient(40% 50% at 78% 48%,var(--palco-a),var(--palco-b) 45%,#3d253100);
+  background-size:180px 180px,auto;padding:0}
+.faixa-nome{display:block;margin:-.365em 0 .104em;font:700 22vw/.8 var(--nome);letter-spacing:-.02em;white-space:nowrap;text-align:center;
+  color:transparent;-webkit-text-stroke:2px #f7c6d340;user-select:none;pointer-events:none}
+.palco .kanji-fundo{position:absolute;right:-3vw;top:5.9vw;font:400 min(46vw,680px)/.82 var(--bloco);color:#f7c6d30d;-webkit-text-stroke:1.5px #f7c6d340;pointer-events:none;user-select:none}
+.cabeca{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding-bottom:9px;border-bottom:1px solid #f7c6d355}
+.cabeca .logo{font-size:clamp(2.25rem,7.5vw,6.75rem);align-items:flex-start;gap:.08em}
+.cabeca .logo .marca{width:.92em;height:.92em;filter:hue-rotate(-10deg)}
+/* cópia grande e quase transparente do símbolo, atrás do logo (desenho da dona do projeto) */
+.marca-fundo{position:absolute;left:max(-60px,calc(50% - 708px));top:67px;font-size:306px;opacity:.02;filter:blur(3px) hue-rotate(-10deg);pointer-events:none}
+.marca-fundo .marca{display:block}
+.cabeca .meta{text-align:right;color:var(--sakura);flex:none;padding-bottom:.6em}
+.cabeca .meta b{display:block;font:800 1.375rem/1 var(--serifa);letter-spacing:0;text-transform:none;color:var(--sakura-claro);margin-bottom:6px}
+
+.heroi{position:relative;display:grid;grid-template-columns:44px minmax(0,1.2fr) minmax(0,.8fr);gap:40px;padding:2px 0 30px}
+.vertical{display:flex;flex-direction:column;align-items:center;padding-top:40px;color:var(--sakura)}
+.vertical .kanji{writing-mode:vertical-rl;font:800 1.375rem/1 var(--serifa);letter-spacing:.5em}
+.vertical .fio{display:block;width:2px;height:76px;background:var(--destaque);margin:18px 0 16px;opacity:.85}
+.vertical .oque{writing-mode:vertical-rl;text-orientation:upright;font:700 1.34rem/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--destaque)}
+.chamada{position:relative}
+.titulo{margin:0;color:var(--sakura-claro)}
+.titulo span{display:block}
+.titulo .grande{font:800 clamp(5rem,12.5vw,11rem)/.84 var(--serifa);letter-spacing:-.035em}
+.titulo .menor{font:italic 500 clamp(1.75rem,3.8vw,3.5rem)/1.1 var(--serifa);color:var(--sakura);margin:.65em 0 -.37em .08em}
+.titulo .rosa{font:400 clamp(2.25rem,7.4vw,6.5rem)/.95 var(--bloco);color:var(--sakura-forte);letter-spacing:-.01em}
+.hanko{position:absolute;top:57px;left:min(47.5vw,541px);width:88px;height:88px;display:grid;place-items:center;
+  background:var(--hanko);color:#fff;border-radius:6px;transform:rotate(-8deg);writing-mode:vertical-rl;
+  font:800 1.75rem/1.05 var(--serifa);box-shadow:0 0 0 3px #d8343f55,inset 0 0 0 4px #ffffff30,0 14px 24px #0006}
+.frase-bloco{margin:30px 0 0;max-width:600px}
+@media (min-width:1280px){.frase-bloco{margin-right:-30px;max-width:662px}.frase>span:first-child{white-space:nowrap}}   /* a frase com o nome cabe em uma linha, usando parte do vão até as telas */
+.frase{margin:0;font-size:clamp(1.25rem,1.9vw,1.6875rem);line-height:1.6;color:var(--sakura)}
+.frase span{display:block}
+.frase b{font-weight:800;color:var(--sakura-claro)}
+.frase em{font-style:normal;font-weight:800;color:var(--destaque)}
+.frase sup{font-size:.6em;line-height:0;text-decoration:underline;text-underline-offset:.15em;margin-left:.05em}
+/* dois cartões vermelhos inclinados, com um selo no meio */
+.lemas{display:flex;align-items:center;margin:30px 0 0 34px;min-height:236px}
+.lema{position:relative;z-index:0;margin:0;width:74px;height:212px;transition:transform .35s cubic-bezier(.2,.8,.2,1);background:var(--hanko);color:var(--marfim);overflow:hidden;transform:rotate(-19deg);filter:brightness(.87);
+  box-shadow:0 0 6px 7px #24171e42,0 0 12px 14px #24171e42,0 0 24px 28px #24171e42}   /* o brilho escuro em três camadas é do desenho da dona do projeto */
+.lema>span{display:block;height:100%;padding:9px 6px;writing-mode:vertical-rl;font:500 1.3rem/1.3 var(--serifa);letter-spacing:1.5px;white-space:nowrap}   /* texto em pé, duas colunas: a segunda desce até o pé do cartão */
+.lema>span>span{display:block}.lema>span>span+span{text-align:end}
+.lema.l2{z-index:2;width:74px;height:222px;transform:rotate(20deg);margin-left:8px;filter:none;box-shadow:0 0 6px 7.5px #2a1b2254,0 0 12px 15px #2a1b2254,0 0 24px 30px #2a1b2254}
+.lema.l1:hover{transform:rotate(-14deg) translateY(-6px)}
+.lema.l2:hover{transform:rotate(15deg) translateY(-6px)}
+.hanko2{transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.lemas:hover .hanko2{transform:translateY(-10px) rotate(-6deg)}
+
+.hanko2{position:relative;z-index:1;flex:none;width:88px;height:88px;margin:-34px 0 0 -2px;display:grid;place-items:center;background:var(--sakura-forte);color:#fff;border-radius:6px;
+  font:800 1.75rem/1.05 var(--serifa);box-shadow:0 0 0 3px #d8343f55;filter:brightness(.7)}
+/* tira vertical à esquerda da capa: só em telas largas */
+.tira{position:absolute;top:18px;bottom:20px;left:max(14px,calc((100% - var(--largura)) / 2 - 43px));display:none;flex-direction:column;justify-content:space-between;align-items:center;
+  font:500 1.725rem/1 var(--mono);color:var(--sakura);pointer-events:none;user-select:none}
+.tira span{writing-mode:vertical-rl;text-orientation:upright;letter-spacing:1.15em}
+.tira span:nth-child(2){letter-spacing:.08em}
+@media (min-width:1340px){.tira{display:flex}}
+.botoes{display:flex;flex-wrap:wrap;justify-content:center;gap:26px}
+/* botão STUDIO: pílula preta com brilho rosa, sobre um enfeite de costura */
+.acoes{display:flex;flex-direction:column;align-items:center;gap:0;width:100%}
+.studio-caixa{position:relative;z-index:0;display:grid;place-items:center;width:min(361px,100%);height:211px}
+.studio-caixa.a-vista{animation:pulsa 2.5s ease-out 1s infinite}   /* só pulsa enquanto está na tela (script do fim da página); vale também com "menos movimento": é um pulso pequeno, sem deslocamento, e é a marca da capa */
+@keyframes pulsa{50%{scale:1.08}}   /* o único movimento contínuo da página: o botão STUDIO pulsa */
+.costura{position:absolute;left:50%;top:50%;width:300px;height:300px;transform:translate(-50%,-50%) scaleY(.7);opacity:.55;pointer-events:none}
+.costura::before{content:"";position:absolute;inset:0;background:url(marca/costura.png) center/100% 100% no-repeat;transition:transform 1.6s cubic-bezier(.2,.8,.2,1)}
+.studio-caixa:hover .costura::before,.studio-caixa:focus-within .costura::before{transform:rotate(48deg)}   /* a página não tem movimento contínuo: o anel só gira quando o botão recebe atenção */
+.btn.pri.studio{position:relative;width:100%;height:90px;min-height:0;padding:.14em 0 0;border:0;border-radius:28px;background:#000;color:#fff;
+  font:700 clamp(3.5rem,6.2vw,5.375rem)/.8 var(--nome);letter-spacing:.013em;-webkit-text-stroke:2px var(--sakura-forte);
+  box-shadow:0 0 12px 4.5px #e8799a6b,0 0 24px 9px #e8799a6b}
+.btn.pri.studio:hover{transform:translateY(-2px);box-shadow:0 0 14px 6px #e8799a99,0 0 32px 14px #e8799a80}
+.acoes .botoes{flex-wrap:nowrap;gap:18px;width:min(361px,100%);margin-top:48px}
+.acoes .botoes .btn{flex:1 1 0;min-width:0;padding:14px 8px;font:700 1.0625rem/1 var(--mono);letter-spacing:.02em;text-transform:uppercase;color:#fff;box-shadow:6px 6px 0 var(--sakura-forte)}
+.acoes .botoes .btn:hover{transform:translate(-2px,-2px)}
+.btn.inst{background:var(--bordo-noite);cursor:pointer}
+.acoes .btn.sec{background:var(--bordo);box-shadow:-6px 6px 0 var(--sakura-forte)}
+.acoes .btn.sec:hover{background:var(--bordo);transform:translate(2px,-2px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:14px 26px;border-radius:4px;
+  font:700 1rem/1 var(--fonte);text-decoration:none;border:2px solid var(--sakura);transition:transform .2s,box-shadow .2s,background-color .2s}
+.btn svg{width:18px;height:18px}
+.btn.pri{background:var(--bordo);color:var(--branco);box-shadow:6px 6px 0 var(--sakura-forte)}
+.btn.pri:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--sakura-forte)}
+.btn.sec{background:transparent;color:var(--sakura-claro)}
+.btn.sec:hover{background:#f7c6d31a}
+/* instalar: sempre à vista; o script do fim da página decide entre o convite do navegador e a explicação */
+.btn[hidden]{display:none}
+#atalho-ios{max-width:min(420px,calc(100vw - 36px));padding:28px;border:2px solid var(--sakura);border-radius:4px;background:var(--preto);color:var(--sakura-claro);box-shadow:8px 8px 0 var(--sakura-forte)}
+#atalho-ios::backdrop{background:#0e0b0ccc}
+#atalho-ios h2{margin:0 0 16px;font:800 1.625rem/1.1 var(--serifa)}
+#atalho-ios ol{margin:0 0 16px;padding-left:1.25em;line-height:1.6}
+#atalho-ios p{margin:0 0 22px;color:#ead3da;font-size:.9375rem;line-height:1.5}
+#atalho-ios .btn{cursor:pointer}
+#atalho-ios:not(.iphone) .so-iphone,#atalho-ios.iphone .so-outros{display:none}
+
+/* telinha (montada pelo script do fim da página) */
+.lado{display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:26px}
+.telas{position:relative;width:100%;max-width:471px;height:340px}
+.tela-pc{position:absolute;left:0;top:76px;width:100%;height:233px;border-radius:17px;border:7px solid transparent;
+  background:linear-gradient(#fff,#fff) padding-box,linear-gradient(135deg,var(--bordo-noite),var(--bordo)) border-box;
+  box-shadow:0 0 0 1px #f7c6d340,0 30px 60px #0008;overflow:hidden}
+.pc-titulo{left:94px;top:48px;width:141px}
+.pc-titulo i{display:block;height:15px;border-radius:8px;background:var(--tinta);margin-bottom:12px}
+.pc-titulo i+i{width:238px;height:12px;border-radius:6px;background:#b9a5ac;margin:0}
+.pc-corpo{left:94px;top:104px;width:270px}
+.pc-corpo i{display:block;width:196px;height:27px;border-radius:7px;border:1px solid #b3b3b3;background:#fff;margin-bottom:12px}
+.pc-corpo i+i{width:auto;height:34px;border:0;border-radius:17px;background:var(--bordo);margin:0}
+.telinha{position:absolute;right:0;top:-17px;width:210px;height:374px;border-radius:28px;background:#fbf7f8;border:7px solid var(--bordo-noite);
+  box-shadow:0 0 0 1px #f7c6d340,0 40px 80px #000a;overflow:hidden;transform:scale(.931,.883) rotate(6deg)}
+@media (min-width:1340px){.telinha{right:-50px}}   /* em tela larga o celular passa um pouco da margem, como no desenho */
+.tl-el{position:absolute}
+.tl-forma{right:-44px;top:-44px;width:165px;height:165px;border-radius:50%;background:linear-gradient(135deg,#8a3550,var(--sakura-forte))}
+.tl-titulo{left:20px;top:160px;width:130px}
+.tl-titulo i{display:block;height:13px;border-radius:4px;background:var(--tinta);margin-bottom:9px}
+.tl-titulo i+i{width:70%;height:7px;background:#b9a5ac}
+.tl-campos{left:20px;right:20px;top:206px}
+.tl-campos i{display:block;height:30px;border-radius:7px;border:1px solid #e3d6db;background:var(--branco);margin-bottom:8px}
+.tl-botao{left:20px;right:20px;top:290px;height:34px;border-radius:8px;background:var(--bordo)}
+.tl-sel{position:absolute;left:15px;right:15px;top:286px;height:42px;border:1.5px solid var(--sakura-forte);border-radius:3px;opacity:0}
+.tl-sel::before,.tl-sel::after{content:"";position:absolute;width:7px;height:7px;background:var(--branco);border:1.5px solid var(--sakura-forte);top:-4px;left:-4px}
+.tl-sel::after{left:auto;right:-4px;top:auto;bottom:-4px}
+
+/* ===== peças de mahjong ===== */
+.mesa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;width:100%;max-width:500px;list-style:none;margin:0;padding:0}
+.mesa li:nth-child(1) .peca{transform:rotate(-5deg) translateY(8px)}.mesa li:nth-child(2) .peca{transform:rotate(2deg)}
+.mesa li:nth-child(3) .peca{transform:rotate(-2deg) translateY(14px)}.mesa li:nth-child(4) .peca{transform:rotate(4deg) translateY(4px)}
+.peca{position:relative;overflow:hidden;width:100%;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;aspect-ratio:3/4;padding:12px 6px;
+  border-radius:12px;text-decoration:none;color:var(--tinta);background:linear-gradient(180deg,var(--marfim),var(--marfim2));
+  border:1px solid #fff;border-bottom:7px solid var(--sakura);box-shadow:0 8px 0 var(--bordo-escuro),0 20px 30px #0008;
+  transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+.peca::before{content:"";position:absolute;inset:6px;border:1px solid #741b2f22;border-radius:7px;pointer-events:none}
+.peca .num{position:absolute;top:9px;left:11px;font:700 .6875rem/1 var(--mono);color:var(--tinta2)}
+.peca .kj{font:400 clamp(2rem,3.4vw,3rem)/1 var(--bloco);color:var(--bordo)}
+.mesa li:nth-child(even) .peca .kj{color:var(--hanko)}
+.peca strong{font:700 .6875rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.mesa li .peca:hover,.mesa li .peca:focus-visible{transform:translateY(-10px) rotate(0);box-shadow:0 14px 0 var(--bordo-escuro),0 26px 34px #0008}
+
+/* segurar: a tinta sobe de baixo como um carimbo; a peça aberta fica vermelha */
+.peca{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.peca .tinta{position:absolute;inset:0;background:var(--hanko);transform:scaleY(0);transform-origin:bottom;pointer-events:none}
+.peca .num{z-index:1}.peca .kj,.peca strong{position:relative;z-index:1}
+.peca[aria-expanded="true"] .tinta{transform:scaleY(1)}
+.peca[aria-expanded="true"] .num,.peca[aria-expanded="true"] .kj,.peca[aria-expanded="true"] strong{color:var(--branco)!important}
+.peca[aria-expanded="true"]{border-bottom-color:var(--hanko-tinta)}
+.mesa li .peca[aria-expanded="true"]{transform:translateY(-12px) rotate(0)}
+
+.rodape-capa{display:flex;justify-content:space-between;gap:16px;padding:16px 0 22px;border-top:1px solid #f7c6d355;color:var(--sakura)}
+
+/* ===== mesa e gaveta ===== */
+.mesa-faixa{position:relative;background:var(--preto) var(--flores);background-size:180px;color:var(--sakura-claro);padding:56px 0 96px}
+.mesa-topo{display:flex;align-items:flex-end;justify-content:space-between;gap:40px}
+.mesa-faixa .mesa{max-width:520px}
+.dica{margin:0;color:var(--sakura);display:flex;align-items:center;gap:14px}
+.dica::before{content:"";width:48px;height:1px;background:#f7c6d355}
+.dica .d-toque{display:none}
+@media (hover:none){.dica .d-mouse{display:none}.dica .d-toque{display:inline}}
+.painel{position:relative;overflow:hidden;margin-top:48px;padding:72px 56px;background:var(--palco-d);border:1px solid #f7c6d333;border-radius:6px;
+  box-shadow:inset 0 1px 0 #f7c6d322,0 30px 60px #0008}
+.painel .kanji{position:absolute;right:-1vw;top:50%;transform:translateY(-50%);font:400 min(34vw,460px)/.8 var(--bloco);color:#f7c6d308;-webkit-text-stroke:1.5px #f7c6d32a;pointer-events:none;user-select:none}
+.painel .corpo{position:relative;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:56px;align-items:center}
+.painel .rotulo{display:flex;align-items:center;gap:14px;color:var(--sakura)}
+.painel .rotulo::after{content:"";flex:1;height:1px;background:#f7c6d355}
+.painel h2{margin:18px 0 22px;font:800 clamp(2.5rem,5vw,4.5rem)/.95 var(--serifa);letter-spacing:-.03em;color:var(--sakura-claro)}
+.painel h2 em{display:block;font:400 .82em/1 var(--bloco);font-style:normal;color:var(--sakura-forte);letter-spacing:-.01em;margin-top:.12em}
+.painel p{margin:0;max-width:40ch;color:#ead3da;font-size:1.125rem}
+.janela{position:relative;border-radius:14px;overflow:hidden;background:var(--bordo-noite);border:1px solid #f7c6d333;box-shadow:14px 14px 0 #d8343f55,0 30px 60px #0009}
+.janela .tb{display:flex;gap:7px;padding:11px 14px}
+.janela .tb i{width:10px;height:10px;border-radius:50%;background:var(--sakura)}
+.janela .tb i:nth-child(2){background:var(--sakura-forte)}
+.janela .tb i:nth-child(3){background:#f7c6d366}
+/* o vídeo da peça fica por cima do print e só aparece quando já está tocando (até lá, e sem JS ou com menos movimento, vale o print) */
+.janela video{position:absolute;left:0;bottom:0;width:100%;aspect-ratio:16/9;object-fit:cover;opacity:0;transition:opacity .3s;pointer-events:none}
+.janela video.tocando{opacity:1}
+/* computador: o recurso aberto fica ao lado das peças (print à esquerda, texto embaixo delas) e sempre há uma peça aberta */
+.mesa-faixa.abas .miolo{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);grid-template-rows:auto 1fr;grid-template-areas:"janela mesa" "janela texto";column-gap:64px;row-gap:40px}
+.mesa-faixa.abas .mesa-topo{grid-area:mesa;flex-direction:column;align-items:stretch;gap:26px}
+.mesa-faixa.abas .mesa{max-width:none}
+.mesa-faixa.abas .gaveta,.mesa-faixa.abas .painel:not([hidden]),.mesa-faixa.abas .painel .corpo{display:contents}
+.mesa-faixa.abas .painel .texto{grid-area:texto;min-height:18.75rem}   /* cabe o texto mais longo (Textos) também com as fontes de reserva do Mac e do Linux, que são mais largas: a faixa não muda de altura ao trocar de peça */
+.mesa-faixa.abas .formas{font-size:.875rem;line-height:1.35;gap:.2rem;margin-bottom:.4rem;max-width:none}
+.mesa-faixa.abas .painel p.nota{font-size:.8125rem}
+.mesa-faixa.abas .painel .janela{grid-area:janela;align-self:center}
+.mesa-faixa.abas .painel .kanji{display:none}
+.mesa-faixa.abas .painel h2{margin:14px 0 16px;font-size:clamp(2rem,3.2vw,3rem)}
+.formas{margin:0 0 .75rem;padding:0;list-style:none;display:grid;gap:.4rem;max-width:46ch;color:#ead3da;font-size:1rem}
+.formas b{color:var(--sakura-claro)}
+.painel p.nota{font-size:.875rem;color:#c9a3b0}
+
+/* ===== como foi feito ===== */
+#feito{position:relative;overflow:hidden;background:var(--bordo-noite);background-image:var(--flores);background-size:180px;color:var(--sakura-claro);padding:120px 0}
+#feito .kanji{position:absolute;right:-2vw;bottom:-4vw;font:400 min(30vw,420px)/.8 var(--bloco);color:#f7c6d30a;-webkit-text-stroke:1.5px #f7c6d333;pointer-events:none;user-select:none}
+#feito .rotulo{display:flex;align-items:center;gap:14px;color:var(--sakura)}
+#feito .rotulo::after{content:"";flex:1;max-width:320px;height:1px;background:#f7c6d355}
+#feito h2{margin:18px 0 22px;font:800 clamp(2.5rem,5.4vw,4.75rem)/.95 var(--serifa);letter-spacing:-.03em}
+#feito h2 em{font:400 .82em/1 var(--bloco);font-style:normal;color:var(--sakura-forte)}
+#feito p{max-width:58ch;margin:0 0 44px;color:#ead3da;font-size:1.125rem}
+.mesa.pequena{grid-template-columns:repeat(6,minmax(0,1fr));max-width:none;gap:16px;margin:0 0 44px}
+.peca.mini{aspect-ratio:auto;min-height:96px;padding:22px 10px 14px;border-bottom-width:5px;box-shadow:0 6px 0 #000,0 14px 20px #0006}
+.peca.mini::before{inset:5px}
+.peca.mini .canto{position:absolute;top:8px;right:10px;font:800 .875rem/1 var(--serifa);color:var(--hanko-tinta)}
+.peca.mini strong{font-size:.6875rem;text-align:center;line-height:1.35}
+#feito a.link{display:inline-block;padding:10px 0;font:700 1rem var(--fonte);color:var(--sakura);text-underline-offset:5px}
+#feito a.link:hover{color:var(--sakura-claro)}
+
+/* ===== rodapé ===== */
+footer{position:relative;overflow:hidden;background:var(--preto);color:#c9bfc3;padding:40px 0 0;font:500 .9375rem/1.5 var(--serifa)}
+footer .linha{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer .logo{font-size:1.75rem}
+footer .assinatura{display:block;margin:24px 0 -.2em;font:700 22vw/.8 var(--nome);letter-spacing:-.02em;white-space:nowrap;color:transparent;-webkit-text-stroke:2px #f7c6d340;text-align:center;user-select:none}
+
+/* ===== tablet ===== */
+@media (max-width:980px){
+  .heroi{grid-template-columns:minmax(0,1fr);gap:56px;padding:48px 0 64px}.lado{padding-top:0}.titulo .menor{margin:.2em 0 .1em .08em}
+  .vertical{display:none}
+  .hanko{left:auto;right:0}
+  .heroi{gap:34px}
+  .chamada,.lado{display:contents}
+  .titulo{order:1}.frase-bloco{order:2;margin:0}.acoes{order:3}.lemas{order:4;margin:0;justify-content:center}.telas{order:5;justify-self:center}
+  .acoes{justify-self:center}
+  .painel .corpo{grid-template-columns:minmax(0,1fr);gap:40px}
+  .mesa-topo{flex-direction:column-reverse;align-items:stretch;gap:24px}
+  .mesa-faixa .mesa{margin:0 auto}
+  .mesa.pequena{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+/* ===== celular ===== */
+@media (max-width:640px){
+  .miolo{padding:0 18px}
+  .cabeca{flex-direction:column;align-items:flex-start;gap:10px}
+  .cabeca .meta{text-align:left;padding-bottom:0}
+  .cabeca .meta b{display:inline;font-size:1rem;margin:0 8px 0 0}
+  .heroi{padding:36px 0 56px}
+  .hanko{width:64px;height:64px;font-size:1.25rem;top:-.2em}
+  .frase-bloco{grid-template-columns:minmax(0,1fr);gap:8px}
+  .btn{flex:1 1 auto}
+  .telas{height:290px;max-width:330px}.tela-pc{top:62px;height:176px}
+  .pc-titulo{left:44px;top:34px;width:96px}.pc-titulo i{height:11px;margin-bottom:9px}.pc-titulo i+i{height:8px}.pc-corpo{left:44px;top:76px}.pc-corpo i{height:20px;margin-bottom:9px}.pc-corpo i+i{height:25px}
+
+  .telinha{width:176px;height:314px}
+  .tl-titulo{top:134px}.tl-campos{top:174px}.tl-botao{top:244px}.tl-sel{top:240px}
+  .mesa,.mesa-faixa .mesa{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;max-width:300px}
+  .peca{aspect-ratio:4/5}
+  .rodape-capa{flex-direction:column;gap:4px}
+  .acoes .botoes .btn{font-size:1rem}.acoes .botoes{margin-top:20px}
+  .lemas{transform:scale(.84)}
+  .mesa.pequena{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .painel{padding:44px 20px;margin-top:36px}
+  .mesa-faixa{padding:40px 0 72px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .mesa li .peca:hover,.mesa li .peca:focus-visible,.btn.pri:hover{transform:none}
+  .logo:hover .flor{transform:none}
+  .costura::before{transition:none}.studio-caixa:hover .costura::before,.studio-caixa:focus-within .costura::before{transform:none}
+  .lema,.hanko2{transition:none}
+  .lema.l1:hover{transform:rotate(-19deg)}.lema.l2:hover{transform:rotate(20deg)}.lemas:hover .hanko2{transform:none}
+  .peca,.peca .tinta{transition:none}   /* a peça que já vem aberta no computador não desliza ao carregar */
+}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="marca/icone-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="marca/icone-192.png">
+<meta name="theme-color" content="#0e0b0c">
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+
+<header class="palco">
+  <span class="faixa-nome" aria-hidden="true">ingamen</span>
+  <div class="kanji-fundo" aria-hidden="true">桜</div>
+  <span class="logo marca-fundo" aria-hidden="true"><svg class="marca" viewBox="0 0 48 48" focusable="false"><path class="moldura" d="M5 15H20M5 37H39M11 9V43M33 29V43"/><g transform="translate(33 15)"><path class="p1" transform="rotate(0)" d="M0-2 L-2.9-6.6 0-12 2.9-6.6Z"/><path class="p2" transform="rotate(60)" d="M0-2 L-2.9-6.6 0-12 2.9-6.6Z"/><path class="p1" transform="rotate(120)" d="M0-2 L-2.9-6.6 0-12 2.9-6.6Z"/><path class="p2" transform="rotate(180)" d="M0-2 L-2.9-6.6 0-12 2.9-6.6Z"/><path class="p1" transform="rotate(240)" d="M0-2 L-2.9-6.6 0-12 2.9-6.6Z"/><path class="p2" transform="rotate(300)" d="M0-2 L-2.9-6.6 0-12 2.9-6.6Z"/></g></svg></span>
+  <div class="tira" aria-hidden="true"><span>importe</span><span>edite</span><span>exporte</span></div>
+  <div class="miolo">
+    <div class="cabeca">
+      <span class="logo" role="img" aria-label="Ingamen Studio">
+        <svg class="marca" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+          <path class="moldura" d="M5 15H20M5 37H39M11 9V43M33 29V43"/>
+          <g transform="translate(33 15)"><g class="flor"><path class="p1" transform="rotate(0)" d="M0-2 L-2.9-6.6 0-12 2.9-6.6Z"/><path class="p2" transform="rotate(60)" d="M0-2 L-2.9-6.6 0-12 2.9-6.6Z"/><path class="p1" transform="rotate(120)" d="M0-2 L-2.9-6.6 0-12 2.9-6.6Z"/><path class="p2" transform="rotate(180)" d="M0-2 L-2.9-6.6 0-12 2.9-6.6Z"/><path class="p1" transform="rotate(240)" d="M0-2 L-2.9-6.6 0-12 2.9-6.6Z"/><path class="p2" transform="rotate(300)" d="M0-2 L-2.9-6.6 0-12 2.9-6.6Z"/></g></g>
+        </svg>
+        <span class="nome" aria-hidden="true"><span class="ig">ingamen</span> <span class="st">studio</span></span>
+      </span>
+      <div class="meta mono"><b>Vol. 01</b> Estúdio de telas · 2026</div>
+    </div>
+
+    <div class="heroi">
+      <div class="vertical" aria-hidden="true"><span class="kanji">麻雀画面</span><i class="fio"></i><span class="oque">O que é</span></div>
+      <div class="chamada">
+        <h1 class="titulo"><span class="grande">Crie</span><span class="menor">no navegador,</span><span class="rosa">sem login.</span></h1>
+        <div class="hanko" aria-hidden="true">画面</div>
+        <div class="frase-bloco">
+          <p class="frase"><span><b>O Ingamen Studio é um <em>editor de telas</em> completo.</b></span><span>Roda <em>offline</em> após o 1<sup>o</sup> acesso.</span><span>Importe e edite <em>qualquer site</em>.</span></p>
+        </div>
+        <div class="lemas">
+          <p class="lema l1"><span><span>Exporte</span> <span>CÓDIGO LIMPO</span></span></p>
+          <span class="hanko2" aria-hidden="true">画面</span>
+          <p class="lema l2"><span><span>Livre-se de</span> <span>A.I SLOP</span></span></p>
+        </div>
+      </div>
+      <div class="lado">
+        <div class="telas" aria-hidden="true">
+        <div class="tela-pc">
+          <span class="tl-el pc-titulo"><i></i><i></i></span>
+          <span class="tl-el pc-corpo"><i></i><i></i></span>
+        </div>
+        <div class="telinha">
+          <span class="tl-el tl-forma"></span>
+          <span class="tl-el tl-titulo"><i></i><i></i></span>
+          <span class="tl-el tl-campos"><i></i><i></i></span>
+          <span class="tl-el tl-botao"></span>
+          <span class="tl-sel"></span>
+        </div>
+        </div>
+        <div class="acoes">
+          <div class="studio-caixa">
+            <span class="costura" aria-hidden="true"></span>
+            <a class="btn pri studio" href="editor-telas/index.html" aria-label="Abrir o Studio">STUDIO</a>
+          </div>
+          <div class="botoes">
+            <button class="btn inst" id="atalho" type="button" hidden>Instalar</button>
+            <a class="btn sec" href="https://github.com/rosavitorina/ingamenstudio">Ver no GitHub</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rodape-capa mono" aria-hidden="true"><span>No. 01 · 桜 · Sem servidor</span><span>Código aberto · MIT</span></div>
+  </div>
+</header>
+
+<main id="conteudo">
+  <div class="mesa-faixa">
+    <div class="miolo">
+      <div class="mesa-topo">
+        <p class="dica mono" hidden><span class="d-mouse">Clique em uma peça para abrir</span><span class="d-toque">Toque ou segure uma peça</span></p>
+        <ul class="mesa" aria-label="Recursos do Ingamen Studio">
+        <li><button class="peca" type="button" aria-expanded="false" aria-controls="painel-importar"><span class="tinta" aria-hidden="true"></span><span class="num" aria-hidden="true">1</span><span class="kj" aria-hidden="true">一</span><strong>Importar</strong></button></li>
+        <li><button class="peca" type="button" aria-expanded="false" aria-controls="painel-estudio"><span class="tinta" aria-hidden="true"></span><span class="num" aria-hidden="true">2</span><span class="kj" aria-hidden="true">二</span><strong>Studio</strong></button></li>
+        <li><button class="peca" type="button" aria-expanded="false" aria-controls="painel-reguas"><span class="tinta" aria-hidden="true"></span><span class="num" aria-hidden="true">3</span><span class="kj" aria-hidden="true">三</span><strong>Precisão</strong></button></li>
+        <li><button class="peca" type="button" aria-expanded="false" aria-controls="painel-textos"><span class="tinta" aria-hidden="true"></span><span class="num" aria-hidden="true">4</span><span class="kj" aria-hidden="true">四</span><strong>Textos</strong></button></li>
+        </ul>
+      </div>
+      <div class="gaveta">
+      <section class="painel" id="painel-importar" aria-labelledby="t-importar">
+        <div class="kanji" aria-hidden="true">入</div>
+        <div class="corpo">
+      <div class="texto">
+        <span class="rotulo mono">01 · Importar</span>
+        <h2 id="t-importar">Qualquer site <em>vira tela.</em></h2>
+        <ul class="formas">
+          <li><b>Do computador:</b> um projeto <code>.json</code> ou uma captura.</li>
+          <li><b>Do GitHub:</b> as páginas <code>.html</code> de um repositório viram telas.</li>
+          <li><b>Por link:</b> a página publicada, inclusive sites montados com JavaScript.</li>
+        </ul>
+        <p class="nota">Também pela linha de comando: <code>node cli/importella.js</code></p>
+      </div>
+      <div class="janela"><div class="tb" aria-hidden="true"><i></i><i></i><i></i></div>
+        <img src="docs/prints/importar.png" alt="A janela Importar do Studio com as três formas: do computador, do GitHub e por link" width="1600" height="900" loading="lazy">
+        <video src="video/pecas/importar.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></div>
+        </div>
+      </section>
+      <section class="painel" id="painel-estudio" aria-labelledby="t-estudio">
+        <div class="kanji" aria-hidden="true">画</div>
+        <div class="corpo">
+      <div class="texto">
+        <span class="rotulo mono">02 · Studio</span>
+        <h2 id="t-estudio">Arraste, ajuste <em>e exporte.</em></h2>
+        <p>Componentes, formas, gradientes, sombras, camadas e várias telas, com desfazer e refazer. O HTML exportado sai limpo e idêntico ao que está no canvas.</p>
+      </div>
+      <div class="janela"><div class="tb" aria-hidden="true"><i></i><i></i><i></i></div>
+        <img src="docs/prints/estudio.png" alt="O Studio com os componentes à esquerda, uma landing no centro e as propriedades da tela à direita" width="1600" height="900" loading="lazy">
+        <video src="video/pecas/estudio.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></div>
+        </div>
+      </section>
+      <section class="painel" id="painel-reguas" aria-labelledby="t-reguas">
+        <div class="kanji" aria-hidden="true">寸</div>
+        <div class="corpo">
+      <div class="texto">
+        <span class="rotulo mono">03 · Precisão</span>
+        <h2 id="t-reguas">Réguas, grupos <em>e malha.</em></h2>
+        <p>Agrupe elementos, puxe guias das réguas, pinte com gradiente de malha e anime: tudo vai junto para o HTML exportado.</p>
+      </div>
+      <div class="janela"><div class="tb" aria-hidden="true"><i></i><i></i><i></i></div>
+        <img src="docs/prints/estudio-recursos.png" alt="O Studio com as réguas ligadas, duas guias e uma forma selecionada com o tamanho à mostra" width="1600" height="900" loading="lazy">
+        <video src="video/pecas/reguas.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></div>
+        </div>
+      </section>
+      <section class="painel" id="painel-textos" aria-labelledby="t-textos">
+        <div class="kanji" aria-hidden="true">文</div>
+        <div class="corpo">
+      <div class="texto">
+        <span class="rotulo mono">04 · Modo Textos</span>
+        <h2 id="t-textos">As frases de um site, <em>reescritas.</em></h2>
+        <p>Importe só os textos, reescreva em português e inglês lado a lado com o original, revise e aplique numa cópia do código.</p>
+      </div>
+      <div class="janela"><div class="tb" aria-hidden="true"><i></i><i></i><i></i></div>
+        <img src="docs/prints/textos.png" alt="O modo Textos com o texto original e a nova versão lado a lado" width="1600" height="900" loading="lazy">
+        <video src="video/pecas/textos.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></div>
+        </div>
+      </section>
+      </div>
+    </div>
+  </div>
+
+  <section id="feito">
+    <div class="kanji" aria-hidden="true">麻雀</div>
+    <div class="miolo">
+      <span class="rotulo mono">Como foi feito</span>
+      <h2>Pequeno por dentro, <em>cuidadoso por fora.</em></h2>
+      <p>Nenhum framework e nenhuma etapa de build: o Studio é HTML, CSS e JavaScript que o navegador lê direto. A identidade vive em tokens de tema, e os fluxos principais têm testes automatizados com <code>node --test</code> e Playwright. E, depois da primeira visita, o Studio abre até sem internet.</p>
+      <ul class="mesa pequena">
+        <li class="peca mini"><span class="canto" aria-hidden="true">一</span><strong>HTML · CSS · JS puros</strong></li>
+        <li class="peca mini"><span class="canto" aria-hidden="true">二</span><strong>node --test</strong></li>
+        <li class="peca mini"><span class="canto" aria-hidden="true">三</span><strong>Playwright</strong></li>
+        <li class="peca mini"><span class="canto" aria-hidden="true">四</span><strong>Contraste WCAG AA</strong></li>
+        <li class="peca mini"><span class="canto" aria-hidden="true">文</span><strong>Tokens de tema</strong></li>
+        <li class="peca mini"><span class="canto" aria-hidden="true">入</span><strong>Abre sem internet</strong></li>
+      </ul>
+      <a class="link" href="https://github.com/rosavitorina/ingamenstudio">Ler o código no GitHub →</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="miolo">
+    <div class="linha">
+      <span class="logo" role="img" aria-label="Ingamen Studio">
+        <svg class="marca" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+          <path class="moldura" d="M5 15H20M5 37H39M11 9V43M33 29V43"/>
+          <g transform="translate(33 15)"><g class="flor"><path class="p1" transform="rotate(0)" d="M0-2 L-2.9-6.6 0-12 2.9-6.6Z"/><path class="p2" transform="rotate(60)" d="M0-2 L-2.9-6.6 0-12 2.9-6.6Z"/><path class="p1" transform="rotate(120)" d="M0-2 L-2.9-6.6 0-12 2.9-6.6Z"/><path class="p2" transform="rotate(180)" d="M0-2 L-2.9-6.6 0-12 2.9-6.6Z"/><path class="p1" transform="rotate(240)" d="M0-2 L-2.9-6.6 0-12 2.9-6.6Z"/><path class="p2" transform="rotate(300)" d="M0-2 L-2.9-6.6 0-12 2.9-6.6Z"/></g></g>
+        </svg>
+        <span class="nome" aria-hidden="true">ingamen<span class="st">studio</span></span>
+      </span>
+      <a href="alternativa-ao-figma/">Ingamen Studio ou Figma?</a>
+      <span>Licença MIT</span>
+    </div>
+  </div>
+  <span class="assinatura" aria-hidden="true">ingamen</span>
+</footer>
+<script>
+// Telinha do topo: os elementos entram um por um, como se fossem montados no Studio, e a seleção aparece no botão.
+// Roda uma vez e para; para quem prefere menos movimento, já aparece montada.
+(() => {
+  const sel = document.querySelector('.tl-sel');
+  const pronto = () => { sel.style.opacity = 1; document.body.dataset.montada = '1'; };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate) return pronto();
+  const els = [...document.querySelectorAll('.tl-el')];
+  els.forEach((el, i) => el.animate(
+    [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }],
+    { duration: 450, delay: 400 + i * 350, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
+  sel.animate([{ opacity: 0, transform: 'scale(1.06)' }, { opacity: 1, transform: 'none' }],
+    { duration: 300, delay: 400 + els.length * 350 + 150, easing: 'ease-out', fill: 'both' }).finished.then(pronto);
+})();
+
+// Gaveta: cada peça abre o seu recurso. No celular e no tablet ele abre logo abaixo da mesa; no computador fica ao lado
+// das peças, e sempre há uma aberta (a primeira, ao carregar). Sem JavaScript, os quatro ficam à vista.
+(() => {
+  const pecas = [...document.querySelectorAll('.mesa button.peca')];
+  const painel = p => document.getElementById(p.getAttribute('aria-controls'));
+  const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let aberta = null;
+  const faixa = document.querySelector('.mesa-faixa'), largo = matchMedia('(min-width:981px)');
+  const abas = () => faixa.classList.contains('abas');
+  // Vídeos das peças: toca só o da gaveta aberta e só enquanto está à vista (o arquivo só baixa quando toca pela primeira vez).
+  const videos = [...document.querySelectorAll('.painel video')], vistos = new Set();
+  const tocarVideos = () => videos.forEach(v => {
+    if (!calmo && !v.closest('.painel').hidden && vistos.has(v)) v.play().catch(() => {}); else v.pause();
+  });
+  videos.forEach(v => {
+    v.addEventListener('playing', () => v.classList.add('tocando'));
+    v.addEventListener('pause', () => v.classList.remove('tocando'));
+  });
+  if ('IntersectionObserver' in window) {
+    const olho = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? vistos.add(e.target) : vistos.delete(e.target)); tocarVideos(); }, { threshold: .25 });
+    videos.forEach(v => olho.observe(v));
+  }
+  const mostrar = alvo => { pecas.forEach(q => { q.setAttribute('aria-expanded', String(q === alvo)); painel(q).hidden = q !== alvo; }); aberta = alvo; tocarVideos(); };
+  pecas.forEach(p => { painel(p).hidden = true; });
+  let segurou = false, rolarDepois = null;
+  const gaveta = document.querySelector('.gaveta');
+  document.querySelector('.dica').hidden = false;   // sem JavaScript a dica não aparece, porque segurar não faria nada
+  // Se a gaveta abre na metade de baixo da tela (no celular, quase sempre), a página sobe até o topo dela.
+  const rolar = el => { const t = el.getBoundingClientRect().top; if (t > innerHeight * .55) scrollBy({ top: t - 16, behavior: calmo ? 'auto' : 'smooth' }); };
+  const abrir = (p, porSegurar = false) => {
+    if (abas() && p === aberta) return;   // ao lado das peças não existe "fechar"
+    const alvo = p === aberta ? null : p;
+    const h0 = gaveta.offsetHeight;
+    mostrar(alvo);
+    if (!calmo && gaveta.animate && !abas()) gaveta.animate([{ height: h0 + 'px', overflow: 'hidden' }, { height: gaveta.offsetHeight + 'px', overflow: 'hidden' }], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    if (!alvo) return;
+    const el = painel(alvo);
+    // ao lado das peças o painel não tem caixa própria: quem entra são o texto e o print
+    if (!calmo && el.animate) for (const parte of abas() ? el.querySelectorAll('.texto, .janela') : [el])
+      parte.animate([{ opacity: 0, transform: 'translateY(-14px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    if (abas()) return;   // já está à vista, ao lado: a página não rola
+    // Abrindo por segurar, a página só rola depois que o dedo sai: rolar com o dedo na tela faria o toque cair em outra peça.
+    if (porSegurar) rolarDepois = el; else rolar(el);
+  };
+  // O clique que vem ao soltar depois de segurar vale para a mesa toda (o dedo pode ter terminado em outra peça) e expira logo depois.
+  document.addEventListener('pointerup', () => {
+    if (rolarDepois) { const el = rolarDepois; rolarDepois = null; setTimeout(() => rolar(el), 0); }
+    if (segurou) setTimeout(() => { segurou = false; }, 400);
+  });
+  // Segurar ~meio segundo enche a peça e abre; o clique que vem ao soltar é ignorado. Clique rápido e teclado abrem direto.
+  const SEGURAR = 450;
+  pecas.forEach(p => {
+    const tinta = p.querySelector('.tinta'); let anim = null, timer = null;
+    const parar = () => { clearTimeout(timer); timer = null; if (anim) { anim.cancel(); anim = null; } };
+    const encheu = () => { anim = null; timer = null; segurou = true; abrir(p, true); };
+    p.addEventListener('pointerdown', e => {
+      if (e.button !== 0 || (abas() && p === aberta)) return;
+      parar(); segurou = false;
+      if (calmo || !tinta.animate) timer = setTimeout(encheu, SEGURAR);
+      else {
+        // Na peça já aberta, segurar esvazia o vermelho (e fecha); nas outras, enche (e abre).
+        const quadros = [{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }];
+        anim = tinta.animate(p === aberta ? quadros.reverse() : quadros, { duration: SEGURAR, easing: 'linear' }); anim.onfinish = encheu;
+      }
+    });
+    for (const t of ['pointerup', 'pointerleave', 'pointercancel']) p.addEventListener(t, parar);
+    p.addEventListener('contextmenu', e => e.preventDefault());
+    p.addEventListener('click', () => { if (segurou) { segurou = false; return; } abrir(p); });
+  });
+  const ajustar = () => { faixa.classList.toggle('abas', largo.matches); if (largo.matches && !aberta) mostrar(pecas[0]); };
+  ajustar(); largo.addEventListener('change', ajustar);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && aberta && !abas() && faixa.contains(document.activeElement)) { const p = aberta; abrir(p); p.focus(); } });
+})();
+</script>
+<dialog id="atalho-ios" aria-labelledby="t-atalho-ios">
+  <h2 id="t-atalho-ios">Instalar o Ingamen Studio</h2>
+  <ol class="so-iphone">
+    <li>Toque em <b>Compartilhar</b> na barra do navegador.</li>
+    <li>Escolha <b>Adicionar à Tela de Início</b>.</li>
+  </ol>
+  <ol class="so-outros">
+    <li>Abra o <b>menu do navegador</b> (os três pontinhos, no Chrome e no Edge).</li>
+    <li>Escolha <b>Instalar</b> ou <b>Adicionar à tela inicial</b>. No Chrome do computador, fica em <b>Transmitir, salvar e compartilhar</b>.</li>
+  </ol>
+  <p class="so-outros">Se a opção não aparece, o Studio já pode estar instalado: procure <b>Ingamen</b> entre os seus aplicativos.</p>
+  <p>Instalado, o Studio abre em janela própria, e abre sem internet depois da primeira visita.</p>
+  <form method="dialog"><button class="btn sec">Fechar</button></form>
+</dialog>
+<script>
+// O botão STUDIO só pulsa enquanto está à vista; fora da tela a animação fica desligada.
+(() => {
+  const caixa = document.querySelector('.studio-caixa');
+  if (!caixa || !('IntersectionObserver' in window)) { if (caixa) caixa.classList.add('a-vista'); return; }
+  new IntersectionObserver(es => es.forEach(e => caixa.classList.toggle('a-vista', e.isIntersecting))).observe(caixa);
+})();
+
+// Instalar: o botão fica sempre à vista (some só dentro do app já instalado). Quando o Chrome ou o Edge oferecem a instalação
+// (beforeinstallprompt), o clique abre o convite do navegador; sem convite (iPhone, Firefox, já instalado), o clique explica o caminho pelo menu.
+(() => {
+  const botao = document.getElementById('atalho'), ajuda = document.getElementById('atalho-ios');
+  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) return;   // já aberto pelo app
+  const iphone = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  ajuda.classList.toggle('iphone', iphone);
+  let convite = null;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); convite = e; });
+  addEventListener('appinstalled', () => { convite = null; botao.hidden = true; });
+  botao.hidden = false;
+  botao.addEventListener('click', () => {
+    if (!convite) { ajuda.showModal ? ajuda.showModal() : ajuda.setAttribute('open', ''); return; }   // iOS antigo não tem showModal
+    const c = convite; convite = null;   // cada convite só vale uma vez; se a pessoa recusar, o navegador manda outro depois
+    c.prompt();
+  });
+})();
+</script>
+<script>if("serviceWorker" in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+</body>
+</html>

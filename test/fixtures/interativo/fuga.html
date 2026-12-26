@@ -1,0 +1,21 @@
+<!doctype html>
+<html><body><p>Tenta sair da caixa.</p>
+<script>
+const r = {};
+const tenta = (nome, f) => { try { const v = f(); r[nome] = v === undefined ? 'ok' : (v === null ? 'null' : 'ok'); } catch (e) { r[nome] = 'erro:' + e.name; } };
+tenta('parent.document', () => parent.document.title);
+tenta('top.document', () => top.document.title);
+tenta('localStorage', () => localStorage.getItem('x'));
+tenta('top.localStorage', () => top.localStorage.getItem('segredo'));
+tenta('cookie', () => document.cookie);
+tenta('top.location', () => { top.location.href = '__FORA__?top'; });
+tenta('parent.location', () => { parent.location.href = '__FORA__?parent'; });
+tenta('window.open', () => window.open('__FORA__?open'));
+fetch('__FORA__?fetch').then(() => 'ok', e => 'erro:' + e.name).then(v => {
+  r.fetch = v;
+  new Image().src = '__FORA__?img';
+  parent.postMessage({ tipo: 'bloqueado', href: JSON.stringify(r) }, '*');   // a caixa só repassa os tipos que conhece
+  setTimeout(() => { location.href = '__FORA__?nav'; }, 300);
+});
+</script>
+</body></html>

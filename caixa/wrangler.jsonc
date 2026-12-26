@@ -1,0 +1,9 @@
+{
+  // Worker separado, só com arquivos fixos: a caixa precisa ficar em outro site que o Studio (docs/LIMITES.md).
+  // Publicar: npx wrangler@4 deploy -c caixa/wrangler.jsonc
+  "name": "ingamenstudio-caixa",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": { "directory": "." }
+}

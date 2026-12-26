@@ -1,0 +1,10 @@
+{
+  // O nome tem de ser igual ao do Worker no painel do Cloudflare.
+  "name": "ingamenstudio",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "rules": [{ "type": "Text", "globs": ["**/captura.js"], "fallthrough": false }],
+  "assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": ["/api/*", "/google904984929db2c554.html"] },
+  "browser": { "binding": "BROWSER" },
+  "kv_namespaces": [{ "binding": "LIMITE", "id": "a4857ae347124c8aad9d6d6f637dfdc2" }]
+}

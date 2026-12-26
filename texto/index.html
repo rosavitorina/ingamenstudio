@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Textos · Ingamen Studio</title>
+<meta name="description" content="Modo Textos do Ingamen Studio: reescreva as frases de um site ao lado do original e aplique de volta, direto no navegador.">
+<link rel="canonical" href="https://ingamenstudio.com.br/texto/">
+<link rel="stylesheet" href="../marca/tema.css">
+<style>
+/* Tema do estúdio: cabeçalho bordô, fundo rosa pastel, faixa preta e cinza.
+   Contraste: sobre rosa e branco o texto é --tinta (bordô bem escuro); sobre bordô, preto e cinza, texto claro. */
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; font: .875rem/1.45 var(--fonte); color: var(--tinta);
+  background: radial-gradient(120% 40% at 50% 0%, #ffffff 0%, #ffffff00 70%) fixed, linear-gradient(180deg, var(--sakura-claro) 0%, var(--sakura) 60%, #efb3c4 100%) fixed; }
+header.topo { background: linear-gradient(90deg, var(--bordo-noite) 0%, var(--bordo-escuro) 45%, var(--bordo) 100%); color: #fff;
+  padding: 12px 24px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; position: sticky; top: 0; z-index: 5;
+  border-bottom: 1px solid #f7c6d366; box-shadow: 0 2px 18px #2a0a1288; }
+header.topo h1 { font-size: 1rem; margin: 0 8px 0 0; letter-spacing: .3px; font-weight: 800; white-space: nowrap; }
+header.topo h1 span { color: var(--sakura); }
+button, .botao { font: 600 .75rem var(--fonte); cursor: pointer; border-radius: 10px; border: 1px solid #f7c6d333; background: #2a0a12cc; color: #fff; padding: 7px 12px; white-space: nowrap; }
+button:hover, .botao:hover { border-color: var(--sakura); background: #3a0e19; }
+button.pri { background: var(--bordo); border-color: var(--sakura); box-shadow: 0 0 14px #f7c6d344; }
+button[hidden] { display: none; }
+button:focus-visible, textarea:focus-visible, input:focus-visible, select:focus-visible, .botao:focus-visible { outline: 2px solid var(--cor-foco); outline-offset: 2px; }
+.linha :focus-visible, .vazio :focus-visible { outline-color: var(--cor-claro-foco); }
+.abas { display: flex; gap: 4px; padding: 3px; border-radius: 12px; background: #2a0a1299; }
+.abas:empty { display: none; }
+.abas button { background: none; border-color: transparent; border-radius: 9px; }
+.abas button[aria-pressed="true"] { background: var(--sakura); color: var(--tinta); }
+.espaco { flex: 1; }
+label.filtro { display: flex; gap: 6px; align-items: center; font-size: .75rem; color: #fff7f9e6; }
+#busca { padding: 7px 10px; border-radius: 10px; border: 1px solid #f7c6d333; background: #2a0a12cc; color: #fff; min-width: 180px; font: inherit; }
+#busca::placeholder { color: #f7c6d3aa; }
+#busca:focus { border-color: var(--sakura); }
+.progresso { background: linear-gradient(90deg, var(--preto), var(--grafite-claro)); color: #f5eef0; padding: 9px 24px; display: flex; gap: 16px; align-items: center; font-size: .8125rem; }
+.barra { flex: 1; height: 8px; background: #ffffff1f; border-radius: 99px; overflow: hidden; }
+.barra i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--sakura), var(--sakura-forte)); transition: width .2s; }
+#status { font-size: .75rem; color: var(--sakura); }
+main { padding: 20px 24px 60px; max-width: 1400px; margin: 0 auto; }
+.vazio { max-width: 65ch; margin: 60px auto; padding: 26px 30px; border-radius: 16px; background: #ffffffb0; border: 1px solid #ffffffd0; box-shadow: 0 8px 30px #741b2f22; color: var(--tinta); }
+.vazio h2 { margin: 0 0 10px; font-size: 1.125rem; }
+.vazio ol { margin: 8px 0 14px; padding-left: 20px; } .vazio li { margin: 4px 0; }
+.vazio code { font: .75rem var(--mono); background: #f7c6d366; padding: 1px 5px; border-radius: 5px; }
+.vazio small { color: var(--tinta2); }
+.avisos { background: #ffffffa0; border: 1px solid #ffffffd0; border-left: 4px solid var(--sakura-forte); padding: 10px 14px 10px 30px; border-radius: 10px; margin-bottom: 16px; }
+.avisos li { margin: 2px 0; }
+h2.arquivo { font: 700 .75rem var(--mono); letter-spacing: 1.2px; text-transform: uppercase; margin: 28px 0 8px; color: var(--tinta2); }
+h2.arquivo::before { content: "✿ "; }
+h3.secao { font: 600 .75rem var(--mono); text-transform: uppercase; letter-spacing: .8px; margin: 14px 0 6px; color: var(--tinta2); }
+h2.avulsos::before { content: "# "; }
+#filtro { padding: 6px 8px; border-radius: 10px; border: 1px solid #f7c6d333; background: #2a0a12cc; color: #fff; font: inherit; }
+#filtro:focus { border-color: var(--sakura); }
+.lado { display: grid; gap: 6px; justify-items: start; }
+.origem { font: 500 .6875rem var(--mono); color: var(--tinta2); overflow-wrap: anywhere; }
+.cab, .linha { display: grid; grid-template-columns: 80px 1.2fr 1.2fr 1.2fr 1fr 70px; gap: 10px; align-items: start; }
+.cab { font: 600 .6875rem var(--mono); letter-spacing: .8px; text-transform: uppercase; color: var(--tinta2); padding: 0 12px; }
+.linha { background: #ffffffb8; border: 1px solid #ffffffd8; border-radius: 12px; padding: 10px 12px; margin: 6px 0; box-shadow: 0 2px 8px #741b2f1a; }
+.linha.revisada { border-color: var(--bordo); box-shadow: inset 3px 0 var(--sakura-forte), 0 2px 8px #741b2f1a; }
+.tipo { font: 600 .6875rem var(--mono); text-transform: uppercase; letter-spacing: .6px; background: var(--bordo); color: #fff; padding: 3px 8px; border-radius: 99px; justify-self: start; }
+.orig { white-space: pre-wrap; word-break: break-word; }
+textarea { width: 100%; min-height: 54px; resize: vertical; font: inherit; padding: 7px 9px; border: 1px solid var(--cor-claro-borda-controle); border-radius: 9px; background: #fff; color: var(--tinta); }
+textarea::placeholder { color: #a0606f; }
+textarea.ativa { border-color: var(--bordo); }
+.previa { border: 1px dashed #e8799a; border-radius: 9px; padding: 8px 10px; min-height: 40px; word-break: break-word; background: var(--sakura-claro); }
+.previa.h1 { font-size: 1.375rem; font-weight: 800; } .previa.h2 { font-size: 1.125rem; font-weight: 700; } .previa.h3 { font-size: 1rem; font-weight: 700; }
+.previa.button { display: inline-block; background: var(--bordo); color: #fff; border-radius: 99px; padding: 8px 16px; border-style: solid; border-color: var(--bordo); }
+.previa.a { text-decoration: underline; }
+.previa.campo { background: #fff; border-style: solid; border-color: #e8799a66; color: #8a5060; }
+.previa.vazia { color: #8a5060; font-style: italic; background: #ffffff80; }
+.revisar { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: .75rem; color: var(--tinta2); }
+input[type=checkbox] { accent-color: var(--bordo); }
+@media (max-width: 900px) { .cab { display: none; } .linha { grid-template-columns: 1fr; } }
+/* Celular: cabeçalho mais baixo, busca na largura toda, margens menores; campos com 16px (o iPhone não aumenta a página ao tocar) */
+@media (max-width: 600px) {
+  header.topo { padding: 8px 12px; gap: 8px; }
+  header.topo h1 { flex: 1 1 100%; }
+  .espaco { display: none; }
+  #busca { flex: 1 1 10rem; min-width: 0; font-size: 1rem; }
+  .progresso { padding: 8px 12px; gap: 6px 12px; flex-wrap: wrap; }
+  .barra { flex: 1 1 100%; order: 5; }
+  main { padding: 14px 12px 48px; }
+  .vazio { margin: 24px auto; padding: 18px; }
+  .linha { padding: 10px; }
+  textarea { font-size: 1rem; }
+}
+/* Toque: alvos de pelo menos 44px */
+@media (pointer: coarse) {
+  button, .botao, #busca, #filtro { min-height: 2.75rem; }
+  .botao { display: inline-flex; align-items: center; }
+  label.filtro { min-height: 2.75rem; }
+  input[type=checkbox] { width: 1.25rem; height: 1.25rem; }
+}
+</style>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="../marca/icone-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="../marca/icone-192.png">
+</head>
+<body>
+<header class="topo">
+  <h1>Ingamen Studio <span>·</span> Textos</h1>
+  <label class="botao" for="arquivo" tabindex="0" role="button">Abrir textos.json</label>
+  <input id="arquivo" type="file" accept=".json,application/json" hidden>
+  <button id="salvar" type="button">Salvar</button>
+  <button id="aplicar" class="pri" type="button" hidden title="Troca os textos das telas pelos do idioma escolhido (no estúdio, Ctrl+Z desfaz)">Aplicar no estúdio</button>
+  <div class="abas" id="abas" role="group" aria-label="Idioma"></div>
+  <span class="espaco"></span>
+  <label class="filtro">Filtrar por <select id="filtro">
+    <option value="ordem">Ordem da referência</option>
+    <option value="maiores">Frases maiores primeiro</option>
+    <option value="menores">Frases menores primeiro</option>
+    <option value="avulsos">Só números e símbolos</option>
+    <option value="pendentes">Só pendentes</option>
+  </select></label>
+  <input id="busca" type="search" placeholder="Buscar texto…" aria-label="Buscar texto">
+</header>
+<div class="progresso"><strong id="progresso" aria-live="polite">—</strong><div class="barra"><i id="barra"></i></div><span id="revisados"></span><span id="status" aria-live="polite"></span></div>
+<main id="conteudo"><div class="vazio">
+  <h2>Reescrever os textos das telas</h2>
+  <ol>
+    <li>No estúdio, clique em <b>Textos</b> (no topo). Esta página abre com os textos de todas as telas, um bloco por tela.</li>
+    <li>Escreva a versão nova ao lado de cada original, em português e/ou inglês. A prévia mostra como fica.</li>
+    <li>Escolha o idioma nas abas e clique em <b>Aplicar no estúdio</b>: os textos das telas são trocados (no estúdio, Ctrl+Z desfaz).</li>
+  </ol>
+  <small>Também abre um <b>textos.json</b> tirado do código de um site (<code>node cli/importella.js textos &lt;pasta&gt;</code>); nesse caso a troca é feita no código com <code>aplicar</code>. Veja <code>docs/TEXTOS.md</code>.</small>
+</div></main>
+<script src="app.js"></script>
+<script>if("serviceWorker" in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register("../sw.js").catch(()=>{})</script>
+</body>
+</html>

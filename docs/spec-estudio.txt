@@ -1,0 +1,163 @@
+# Projeto: Editor visual de telas no navegador (mobile e desktop) com exportação para HTML
+
+## Objetivo
+Crie um editor visual que roda no navegador. Nele eu arrasto componentes de uma paleta para dentro de uma tela, que pode ser de celular ou de computador, personalizo tudo com detalhe e exporto o resultado como HTML/CSS limpo e funcional. A ideia é uma mistura de Figma simplificado com construtor de sites, focada em montar telas de interface bonitas e muito personalizáveis.
+
+## Requisitos técnicos
+- Tudo deve rodar em um único arquivo `index.html` (HTML + CSS + JS), sem build, que eu abro direto no navegador. Bibliotecas externas só via CDN, se realmente necessárias.
+- Arquitetura baseada em dados: o projeto inteiro é um objeto JSON (telas → elementos → propriedades). A tela renderiza a partir desse JSON, e a exportação gera código a partir dele. Nada de "ler o DOM do editor" para exportar.
+- Código organizado em módulos/seções claras (estado, renderização, inspetor, exportação, formas, gradientes, efeitos), comentado em português.
+- Performance boa com até ~200 elementos por tela.
+
+## Layout do editor
+- **Barra superior:** nome do projeto, seletor de dispositivo, zoom, desfazer/refazer, pré-visualizar, salvar/abrir, exportar.
+- **Painel esquerdo, com abas:**
+  - Componentes (arrastáveis)
+  - Formas
+  - Ícones
+  - Camadas (árvore com renomear, ocultar, bloquear, reordenar por arrastar)
+  - Telas (lista de telas do projeto)
+- **Centro:** canvas com a moldura do dispositivo, zoom (Ctrl+scroll) e pan (espaço+arrastar).
+- **Painel direito (Inspetor):** propriedades do elemento selecionado, organizadas em seções recolhíveis.
+- Tema escuro no editor, com visual moderno e polido.
+
+## Dispositivos (presets + tamanho personalizado)
+- **Mobile:** 360×800 (Android), 390×844 (iPhone), 430×932 (iPhone Pro Max)
+- **Tablet:** 768×1024, 1024×1366
+- **Desktop:** 1280×800, 1440×900, 1920×1080
+- **Personalizado:** largura × altura livres
+- Opção de alternar retrato/paisagem nos mobiles e de mostrar/ocultar a moldura do aparelho (notch, barra de status).
+- Cada tela do projeto tem seu próprio dispositivo; posso ter várias telas, mobile e desktop, no mesmo projeto.
+
+## Interações no canvas
+- Arrastar da paleta para a tela cria o elemento onde soltei.
+- Selecionar (clique), seleção múltipla (Shift+clique e retângulo de seleção), mover, redimensionar pelas 8 alças (Shift mantém proporção), rotacionar.
+- Guias inteligentes e snapping: bordas e centros de outros elementos e da tela, com indicação de distância em px.
+- Grade opcional com tamanho configurável, réguas e guias arrastáveis.
+- Alinhar (esquerda, centro, direita, topo, meio, base) e distribuir espaçamento.
+- Agrupar/desagrupar, trazer para frente/enviar para trás, duplicar, copiar/colar (inclusive entre telas), excluir.
+- Mover com as setas do teclado (Shift = 10px).
+- Edição de texto direto no canvas com duplo clique.
+- Desfazer/refazer com histórico de pelo menos 100 passos.
+- Atalhos de teclado padrão (Ctrl+Z, Ctrl+Shift+Z, Ctrl+C/V/D, Ctrl+G, Delete etc.), listados em um painel de ajuda (tecla `?`).
+
+## Componentes da paleta
+Cada componente vem com um visual padrão bonito e é totalmente editável.
+- **Texto:** título (H1–H6), parágrafo, rótulo, link, citação
+- **Botões:** primário, secundário, contorno, texto, ícone, flutuante (FAB)
+- **Formulário:** campo de texto, senha, área de texto, select, checkbox, radio, toggle/switch, slider, campo de busca
+- **Mídia:** imagem (upload local, convertida para base64, ou URL), avatar, vídeo (URL), placeholder de imagem
+- **Layout:** container/caixa, card, divisor, espaçador, seção
+- **Navegação:** barra superior (app bar), barra inferior com abas (tab bar), menu lateral, navbar de site, breadcrumb, abas
+- **Listas e dados:** item de lista, lista, tabela simples, badge, chip/tag, barra de progresso, indicador circular
+- **Feedback:** alerta, toast, modal, tooltip
+- **Seções prontas para desktop:** hero, grade de features, tabela de preços, rodapé, depoimento
+
+## Formas (biblioteca no painel Formas)
+Todas geradas em SVG, editáveis (cor, gradiente, contorno, efeitos) e exportadas como SVG inline. Para cada categoria, vários presets e, quando fizer sentido, parâmetros ajustáveis:
+
+- **Geométricas:** círculo, elipse, quadrado, retângulo, triângulo, losango, pentágono, hexágono, octógono, estrela (número de pontas e raio interno ajustáveis), polígono (número de lados ajustável).
+- **Orgânicas (biomórficas):** folha, nuvem, gota, pedra, onda. Variações assimétricas e fluidas.
+- **Abstratas (ícones estilizados):** engrenagem, coração, raio, casa, sino etc. Integrar com a biblioteca de ícones.
+- **Arredondadas:** qualquer forma geométrica com raio de canto ajustável, podendo definir os 4 cantos de forma independente.
+- **Squircle:** superelipse com parâmetro de suavização (expoente n ajustável, de ~2 a ~5).
+- **Angulares:** formas com cantos pontiagudos, chanfros, recortes diagonais, setas e chevrons.
+- **Vazadas (outline/stroke):** qualquer forma só com contorno. Espessura, cor, tracejado (padrão ajustável), terminação e junção de linha.
+- **Preenchidas (filled/solid):** qualquer forma com preenchimento de cor, gradiente ou textura.
+- **Espaço negativo:** permitir recortar uma forma com outra (operações booleanas: união, subtração, interseção, exclusão via máscaras/clip-path SVG), para criar formas a partir do vazio.
+- **Blobs (fluidas):** gerador de blobs aleatórios com controles de complexidade (nº de pontos), aleatoriedade e um botão "gerar novo". Opção de animar o blob (morph suave em loop) no HTML exportado.
+- **Isométricas:** cubo, prisma, cilindro, plataforma e escada em projeção isométrica (ângulos de 30°), com cores separadas para topo, esquerda e direita (luz/sombra automática a partir de uma cor base).
+- **Facetadas (low poly):** gerador de padrão low poly (triangulação) para preencher uma forma ou um fundo, com controle de densidade, variação de cor e paleta.
+- **Dinâmicas:** presets inclinados e desalinhados (faixas diagonais, formas com skew, rastros de velocidade). Controles de inclinação (skew) e rotação em qualquer elemento.
+- **Estáticas:** presets simétricos e alinhados. Botão "centralizar/simetrizar".
+- **Linhas horizontais e verticais:** linhas simples, duplas, tracejadas, pontilhadas, onduladas e em zigue-zague, com espessura, cor e gradiente.
+- **Triângulos/setas direcionais:** triângulos de várias proporções e setas apontando para qualquer direção.
+- **Espirais:** espiral de Arquimedes e logarítmica, com voltas, espaçamento e espessura ajustáveis.
+
+## Preenchimentos e gradientes
+Qualquer elemento (forma, fundo de tela, caixa, botão, até texto via `background-clip: text`) aceita:
+- Cor sólida (color picker com HSL/RGB/HEX, opacidade, conta-gotas quando o navegador suportar, cores recentes e paletas salvas).
+- **Gradiente linear:** ângulo livre com controle giratório, múltiplas paradas de cor (adicionar, remover, arrastar na barra), opacidade por parada.
+- **Gradiente radial:** forma (círculo/elipse), posição do centro arrastável no canvas, tamanho.
+- **Gradiente angular/cônico:** ângulo inicial e posição do centro.
+- **Gradiente de reflexo (espelhado):** gradiente linear duplicado simetricamente a partir do centro. Implementar gerando automaticamente as paradas espelhadas.
+- **Gradiente de malha (mesh):** grade editável (ex.: 3×3 ou 4×4) em que cada vértice tem cor própria e pode ser arrastado. Implementar com uma técnica que exporte bem para HTML, como camadas de gradientes radiais sobrepostos, canvas renderizado como imagem ou SVG com filtros. Explique a técnica escolhida em comentário.
+- Múltiplos preenchimentos empilhados no mesmo elemento, com modos de mesclagem (blend modes).
+- Imagem como preenchimento (cobrir, conter, repetir).
+- Biblioteca de gradientes prontos (pelo menos 20 bonitos).
+
+## Estilos de pintura (presets de acabamento visual)
+Aplicáveis a formas e fundos como "estilos", combinando gradientes, opacidade, blend modes e filtros SVG (feTurbulence, feDisplacementMap, feGaussianBlur etc.), sempre exportáveis para HTML:
+- **Opaca (solid painting):** camadas 100% opacas que se cobrem.
+- **Translúcida (glazing):** camadas de baixa opacidade com blend modes (multiply, overlay), simulando aquarela.
+- **Cel shading (flat):** sombra e luz em blocos com divisão rígida (gradientes com paradas duras), com controle do número de tons e direção da luz.
+- **Soft shading:** transições suaves e volumes, estilo airbrush (gradientes suaves e sombras internas desfocadas).
+- **Painterly (pictórico):** textura de pinceladas visíveis via filtros de ruído e deslocamento.
+- **Matte painting:** combinação de imagem enviada com camadas de cor, névoa e luz (overlays com gradiente e blend).
+- **Smudge/blending:** transições hiper-suaves via desfoque e mistura de cores.
+- **Texturizada:** texturas de carvão, giz, esponja, ruído digital e grão de papel (geradas proceduralmente com SVG/canvas), com intensidade ajustável.
+
+Cada estilo tem parâmetros (intensidade, escala da textura, direção da luz, nº de tons) no Inspetor.
+
+## Tipografia
+- Integração com Google Fonts: lista pesquisável com pelo menos 50 fontes populares, agrupadas por categoria (sans-serif, serif, display, manuscrita, monoespaçada), com pré-visualização da fonte na própria lista.
+- Upload de fonte própria (.ttf, .otf, .woff, .woff2), embutida no projeto e no export.
+- Controles: tamanho, peso (100–900), itálico, altura de linha, espaçamento entre letras, alinhamento, transformação (maiúsculas etc.), decoração, cor/gradiente no texto, sombra de texto, contorno de texto, quebra e truncamento de linhas.
+- Estilos de texto salvos e reutilizáveis (ex.: "Título 1", "Corpo").
+
+## Efeitos e aparência (para qualquer elemento)
+- Opacidade, blend mode
+- Bordas: espessura, estilo, cor/gradiente, raio por canto
+- Sombras múltiplas (externa e interna) com X, Y, blur, spread e cor
+- Desfoque do elemento e desfoque de fundo (glassmorphism), com preset "vidro"
+- Neumorfismo (preset)
+- Filtros: brilho, contraste, saturação, matiz, escala de cinza, sépia, inverter
+- Rotação, escala, skew, espelhar horizontal/vertical
+- Máscara/recorte por forma
+- Animações simples para o HTML exportado: fade, slide, zoom, rotação contínua, flutuar, pulsar, morph de blob. Gatilhos: ao carregar, ao passar o mouse, ao rolar. Com duração, atraso e easing.
+
+## Ícones
+- Biblioteca de ícones SVG de licença livre (ex.: Lucide via CDN), com busca, tamanho, cor, espessura do traço e versão contorno/preenchida.
+
+## Sistema de design do projeto
+- Paleta de cores global (variáveis) e estilos de texto globais. Se eu mudar uma cor da paleta, todos os elementos que a usam atualizam.
+- Exportadas como variáveis CSS (`:root { --cor-primaria: ... }`).
+
+## Telas e protótipo
+- Várias telas por projeto, com miniaturas no painel Telas.
+- Links entre telas: definir num botão ou elemento "ao clicar, ir para a tela X". Funciona no modo pré-visualização e no HTML exportado.
+- Modo pré-visualização interativo, em tela cheia.
+
+## Salvar, abrir e templates
+- Salvamento automático no localStorage.
+- Exportar/importar o projeto como arquivo `.json`.
+- Alguns templates prontos para começar: tela de login mobile, home de app, perfil, landing page desktop, dashboard desktop.
+
+## Exportação
+- **Exportar HTML:**
+  - arquivo único com CSS no `<style>`
+  - ou ZIP com `index.html` + `styles.css` + assets
+  - uma página por tela ou todas num arquivo só com navegação entre elas
+- Código exportado limpo, indentado, semântico (`button`, `nav`, `header`, `input` etc.), com classes legíveis baseadas nos nomes das camadas e fontes do Google carregadas via `<link>`.
+- Modo de posicionamento na exportação:
+  - **Fiel ao design:** posicionamento absoluto dentro de um container com o tamanho do dispositivo, escalando para caber na janela.
+  - **Responsivo (best-effort):** converter para layout com flexbox onde for possível.
+- Exportar também a tela atual como PNG e as formas selecionadas como SVG.
+- Visualizar e copiar o código antes de baixar, num modal com destaque de sintaxe.
+
+## Critérios de qualidade
+- O HTML exportado, aberto no navegador, deve ficar visualmente idêntico ao canvas do editor.
+- Nenhum recurso pode ficar "só de enfeite": todo controle do Inspetor deve funcionar e refletir no export.
+- Interface responsiva e fluida, sem travar ao arrastar.
+- Tratar casos de borda: imagem grande demais, fonte que falhou ao carregar, projeto JSON inválido.
+
+## Como entregar
+É um projeto grande, então construa em etapas e garanta que cada uma funcione antes da próxima:
+1. Base: modelo de dados, canvas com dispositivos, arrastar e soltar, selecionar, mover, redimensionar, camadas, desfazer/refazer, salvar/abrir.
+2. Componentes da paleta + Inspetor com propriedades básicas + tipografia.
+3. Formas (todas as categorias) + preenchimentos e gradientes (incluindo malha e reflexo).
+4. Estilos de pintura, efeitos, animações e ícones.
+5. Múltiplas telas, protótipo com links, sistema de design, templates.
+6. Exportação completa (HTML, ZIP, PNG, SVG) e polimento final.
+
+Ao final de cada etapa, me diga o que foi feito, o que testar e quaisquer limitações conhecidas.

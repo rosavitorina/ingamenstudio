@@ -1,0 +1,1 @@
+{"name":"app-morta","scripts":{"start":"node -e \"setInterval(()=>{},1000)\""}}

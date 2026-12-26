@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<!-- Só roda script do próprio site: um onerror que escape da limpeza de uma captura ou de um .json não roda.
+     Os hashes são os dos dois scripts fixos do HTML exportado (js/exportacao.js): o do arquivo baixado e o da prévia
+     (semAjuste), que os iframes da prévia herdam; test/estudio-seguranca.test.js confere os dois.
+     static.cloudflareinsights.com/beacon.min.js/: o Web Analytics do Cloudflare põe esse script na página publicada. Só esse
+     caminho: o endereço serve só o beacon e ignora a query (sem JSONP), então não vira porta para script de fora. -->
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-3Py2Yxa8/OTas7TXCuWAAksSKozdBGeRZ26y787gzQo=' 'sha256-oTw3d/vwiUGyUALKaY+BXEBkS1lyvIgK/N5B9X45iYM=' https://static.cloudflareinsights.com/beacon.min.js/; object-src 'none'; base-uri 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editor de telas · Ingamen Studio</title>
+<meta name="description" content="Editor de telas do Ingamen Studio: importe qualquer site da internet e edite direto no navegador, sem login.">
+<link rel="canonical" href="https://ingamenstudio.com.br/editor-telas/">
+<script src="js/tema-cedo.js"></script>
+<link rel="stylesheet" href="../marca/tema.css">
+<link rel="stylesheet" href="estilo.css">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="../marca/icone-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="../marca/icone-192.png">
+</head>
+<body>
+
+<!-- ===================== ESTRUTURA ===================== -->
+<header id="top">
+  <a class="logo" href="../index.html" aria-label="Ingamen Studio, voltar à página inicial">
+    <svg class="marca" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <path class="moldura" d="M5 15H20M5 37H39M11 9V43M33 29V43"/>
+      <g transform="translate(33 15)"><g class="flor"><path class="p1" transform="rotate(0)" d="M0-2 L-2.9-6.6 0-12 2.9-6.6Z"/><path class="p2" transform="rotate(60)" d="M0-2 L-2.9-6.6 0-12 2.9-6.6Z"/><path class="p1" transform="rotate(120)" d="M0-2 L-2.9-6.6 0-12 2.9-6.6Z"/><path class="p2" transform="rotate(180)" d="M0-2 L-2.9-6.6 0-12 2.9-6.6Z"/><path class="p1" transform="rotate(240)" d="M0-2 L-2.9-6.6 0-12 2.9-6.6Z"/><path class="p2" transform="rotate(300)" d="M0-2 L-2.9-6.6 0-12 2.9-6.6Z"/></g></g>
+    </svg>
+    <span class="nome" aria-hidden="true">ingamen<span class="st">studio</span></span>
+  </a>
+  <button data-act="help" class="ib" title="Atalhos (?)" aria-label="Atalhos do teclado"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
+  <button data-act="capture" title="Importar uma página por link ou pelo favorito">Capturar</button>
+  <button data-act="tema" class="ib" title="Tema da interface" aria-label="Tema da interface"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/></svg></button>
+  <span class="sep"></span>
+  <label class="lay" title="Tamanho da tela (dispositivo)"><span aria-hidden="true">Layout ▾</span><select id="device" aria-label="Layout: dispositivo da tela atual"></select></label>
+  <button data-act="rotate" class="ib" title="Retrato/paisagem" aria-label="Alternar retrato e paisagem"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button>
+  <span class="grow"></span>
+  <button data-act="textos" title="Modo Textos: reescrever os textos de todas as telas, lado a lado com o original (abre em outra aba)">Textos</button>
+  <button data-act="open" title="Importar do computador (projeto ou captura .json) ou do GitHub">Importar</button>
+  <button data-act="preview" title="Pré-visualizar a tela atual">Prévia</button>
+  <button class="pri" data-act="export" title="Exportar HTML limpo">Exportar</button>
+  <input type="file" id="fileOpen" accept=".json,application/json" multiple hidden>
+</header>
+
+<aside id="left" aria-label="Ferramentas">
+  <div class="tabs" id="tabs" role="group" aria-label="Painéis de ferramentas">
+    <button data-tab="comp" class="on">Componentes</button>
+    <button data-tab="shape">Formas</button>
+    <button data-tab="icon">Ícones</button>
+    <button data-tab="emoji">Emojis</button>
+    <button data-tab="layers">Camadas</button>
+    <button data-tab="screens">Telas</button>
+  </div>
+  <div class="pane on" id="pane-comp"></div>
+  <div class="pane" id="pane-shape"></div>
+  <div class="pane" id="pane-icon"><input id="iconSearch" placeholder="Buscar ícone (casa, carrinho, instagram…)" aria-label="Buscar ícone" type="search"><div class="tiles t4" id="iconTiles"></div></div>
+  <div class="pane" id="pane-emoji"></div>
+  <div class="pane" id="pane-layers"></div>
+  <div class="pane" id="pane-screens"></div>
+</aside>
+
+<main id="vp"><div id="vpIn"><div id="wrap"><div id="scrLabel"></div>
+  <div id="stage"><div id="els"></div><div id="grid"></div><div id="mid"></div><div id="overlay"></div></div>
+</div></div></main>
+<footer id="barra" role="toolbar" aria-label="Visualização e edição">
+  <button data-abre="left" class="so-cel" aria-controls="left" aria-expanded="false" title="Componentes, formas, ícones, camadas e telas">Ferramentas</button><button data-abre="right" class="so-cel" aria-controls="right" aria-expanded="false" title="Propriedades do que está selecionado">Inspetor</button>
+  <span class="sep so-cel"></span>
+  <button data-act="del" id="delBtn" class="so-cel exc" title="Excluir o que está selecionado (objeto ou texto)" aria-label="Excluir selecionado" disabled>Excluir</button>
+  <button data-act="undo" class="ib" title="Desfazer (Ctrl+Z)" aria-label="Desfazer"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"/></svg></button><button data-act="redo" class="ib" title="Refazer (Ctrl+Shift+Z)" aria-label="Refazer"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5 5.5 5.5 0 0 0 9.5 20H13"/></svg></button>
+  <span class="sep"></span>
+  <button data-act="zout" class="ib" title="Diminuir zoom" aria-label="Diminuir zoom"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/></svg></button><span id="zoomv" role="status" aria-label="Zoom atual">100%</span><button data-act="zin" class="ib" title="Aumentar zoom" aria-label="Aumentar zoom"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button>
+  <button data-act="zfit" title="Caber na janela">Ajustar</button>
+  <span class="sep"></span>
+  <label class="g" title="Mostrar as linhas do meio da tela"><input type="checkbox" id="midOn" checked> Meio</label>
+  <label class="g" title="Mostrar réguas; arraste de uma régua para criar guias"><input type="checkbox" id="rulOn"> Réguas</label><select id="rulUnit" aria-label="Unidade da régua" title="Unidade da régua (1 pol = 96 px; 1 cm ≈ 37,8 px)"><option>px</option><option>cm</option><option>pol</option></select>
+  <label class="g"><input type="checkbox" id="gridOn"> Grade <input id="gridSize" type="number" value="8" min="2" max="200" inputmode="numeric" aria-label="Tamanho da grade em pixels" style="width:52px"></label>
+  <span class="grow"></span>
+  <div id="autosave" title="As alterações ficam guardadas neste navegador automaticamente">✓ Salvo</div>
+</footer>
+
+<aside id="right" aria-label="Inspetor"></aside>
+<div id="alca" role="separator" aria-orientation="horizontal" aria-label="Altura do painel: arraste ou use as setas" tabindex="0"><i></i></div>
+
+<div id="modal"><div class="box" id="mbox" role="dialog" aria-modal="true" aria-label="Janela"></div></div>
+<div id="interativo" role="dialog" aria-modal="true" aria-label="Prévia interativa">
+  <div class="mtopo previa-barra">
+    <b id="itCaminho"></b>
+    <select id="itLargura" aria-label="Largura da tela"><option value="1440">Computador</option><option value="390">Celular</option></select>
+    <button class="pri" data-it="capturar">Capturar este estado</button>
+    <button data-it="fechar">Fechar</button>
+  </div>
+  <p id="itStatus" class="hint" role="status" aria-live="polite"></p>
+  <div class="previa-vistas"><div class="vista" id="itVista"><div class="involucro"></div></div></div>
+</div>
+<div id="previa" role="dialog" aria-modal="true" aria-label="Prévia">
+  <div class="mtopo previa-barra">
+    <b>Prévia</b>
+    <span class="previa-grupo" role="group" aria-label="Zoom"><button data-pv="menos" aria-label="Diminuir o zoom">−</button><output id="pvZoom" aria-live="polite">100%</output><button data-pv="mais" aria-label="Aumentar o zoom">+</button><button data-pv="ajustar">Ajustar</button><button data-pv="cem">100%</button></span>
+    <span class="previa-grupo" role="group" aria-label="O que mostrar"><button data-pv="atual" aria-pressed="true">Atual</button><button data-pv="comparar" aria-pressed="false" aria-describedby="pvMotivo">Comparar com o original</button></span>
+    <button data-pv="esquecer" aria-describedby="pvMotivo">Esquecer o original</button>
+    <span id="pvMotivo" class="hint"></span>
+    <span class="previa-grupo"><button data-pv="aba">Abrir em nova aba</button><button data-pv="fechar">Fechar</button></span>
+  </div>
+  <div class="previa-vistas">
+    <div class="vista" id="pvAtual"><div class="involucro"><iframe sandbox="allow-scripts" title="Tela atual"></iframe></div></div>
+    <div class="vista" id="pvOriginal" hidden><div class="involucro"><iframe sandbox="allow-scripts" title="Como veio na importação"></iframe></div><p class="pvAviso" hidden>Esta tela não tem original para comparar.</p></div>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="captura.js"></script>
+<script src="js/dados.js"></script>
+<script src="js/icones.js"></script>
+<script src="js/util.js"></script>
+<script src="js/estado.js"></script>
+<script src="js/gradientes.js"></script>
+<script src="js/formas.js"></script>
+<script src="js/efeitos.js"></script>
+<script src="js/render-comum.js"></script>
+<script src="js/render-editor.js"></script>
+<script src="js/paleta.js"></script>
+<script src="js/camadas.js"></script>
+<script src="js/inspetor.js"></script>
+<script src="js/canvas.js"></script>
+<script src="js/tema.js"></script>
+<script src="js/png.js"></script>
+<script src="js/acoes.js"></script>
+<script src="js/exportacao.js"></script>
+<script src="js/previa.js"></script>
+<script src="js/vinculos.js"></script>
+<script src="js/templates.js"></script>
+<script src="js/github.js"></script>
+<script src="js/interativo.js"></script>
+<script src="js/link.js"></script>
+<script src="js/trancas.js"></script>
+<script src="js/recorte.js"></script>
+<script src="js/transformar.js"></script>
+<script src="js/estilos.js"></script>
+<script src="js/mesclar.js"></script>
+<script src="js/imagens.js"></script>
+<script src="js/objetos.js"></script>
+<script src="js/texto-rico.js"></script>
+<script src="js/botoes.js"></script>
+<script src="js/textos-ponte.js"></script>
+<script src="js/projeto.js"></script>
+<script src="js/acessibilidade.js"></script>
+<script src="js/celular.js"></script>
+<script src="js/inicio.js"></script>
+</body>
+</html>

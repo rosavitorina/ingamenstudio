@@ -1,0 +1,62 @@
+/* Fonte da logo: Courier Prime Bold, de máquina de escrever (SIL Open Font License, ver fontes/OFL-courier-prime.txt), local, funciona sem internet */
+@font-face { font-family: "Courier Prime Logo"; src: url("fontes/courier-prime-bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+
+/* Identidade do Ingamen Studio: vinho, preto, branco e rosa (rosa também como superfície no estúdio: cabeçalho e painel de ferramentas).
+   Regra de contraste: texto em vinho só sobre fundo claro; sobre vinho/preto, texto branco. */
+:root {
+  --vinho: #5c0f2e;
+  --vinho-escuro: #3d0a1f;
+  --preto: #0e0b0c;
+  --branco: #ffffff;
+  --papel: #faf7f8;
+  --linha: #e6dde0;
+  --cinza: #5f5559;
+  --rosa: #ff4f9a;          /* destaque: foco, progresso, seleção — nunca como cor de texto corrido */
+  --rosa-suave: #ffe3ef;
+  --raio: 10px;
+  --fonte: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Tema do estúdio: rosa pastel, preto, cinza e bordô (vermelho escuro).
+     Contraste: sobre bordô, preto e cinza, texto claro; sobre rosa pastel, texto bordô bem escuro (--tinta). */
+  --bordo: #741b2f;
+  --bordo-escuro: #4a0f1d;
+  --bordo-noite: #2a0a12;
+  --sakura: #f7c6d3;         /* rosa pastel: superfícies claras */
+  --sakura-claro: #fdebf0;
+  --sakura-forte: #e8799a;   /* destaque: seleção, foco, guias */
+  --grafite: #1c1a1b;        /* cinza bem escuro */
+  --grafite-claro: #2a2729;
+  --cinza-meio: #4a4648;     /* centro claro do degradê da área de desenho */
+  --tinta: #3a0a16;          /* texto sobre rosa pastel */
+  --tinta2: #5a1424;
+  --mono: "JetBrains Mono", "Space Mono", ui-monospace, Consolas, monospace;
+
+  /* ===== Tokens semânticos =====
+     Os componentes usam estes apelidos (função), nunca a cor crua. Para um modo claro/escuro
+     ou outro tema, basta trocar o valor aqui; nenhum componente muda.
+     Contraste (WCAG 2.2 AA): texto >= 4,5:1 (grande >= 3:1); bordas de campos e botões e anel de foco >= 3:1. */
+  --cor-fundo-app: var(--preto);
+  --cor-fundo-painel: var(--grafite);
+  --cor-fundo-elevado: var(--grafite-claro);
+  --cor-fundo-campo: var(--preto);
+  --cor-texto: #f5eef0;
+  --cor-texto-suave: #b9b3b5;            /* 7,1:1 sobre --cor-fundo-elevado */
+  --cor-borda: #3d393b;                  /* só divisor decorativo (não identifica controle) */
+  --cor-borda-controle: #8a8487;         /* campos e botões: >= 4:1 sobre os fundos escuros */
+  --cor-destaque: var(--sakura-forte);   /* seleção, guias */
+  --cor-foco: var(--sakura);             /* anel de foco em regiões escuras: >= 7:1 */
+  --cor-acao-fundo: var(--bordo);
+  --cor-acao-texto: #ffffff;
+  --cor-perigo: #ff7a8a;
+  --cor-selecao: #741b2f66;
+  --cor-topo-borda: #f7c6d333;
+  /* região clara (painel de ferramentas rosa) */
+  --cor-claro-texto: var(--tinta);
+  --cor-claro-texto-suave: var(--tinta2);
+  --cor-claro-borda-controle: #8f3f55;   /* >= 4:1 sobre o rosa do painel */
+  --cor-claro-foco: var(--bordo);        /* >= 6:1 sobre o rosa do painel */
+}
+
+/* Respeita a preferência do sistema por menos movimento */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; scroll-behavior: auto !important; }
+}

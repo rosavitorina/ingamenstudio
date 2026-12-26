@@ -1,0 +1,9 @@
+skills/
+.env
+node_modules/
+.superpowers/
+importella-out/
+libs/
+docs/superpowers/
+# quadros soltos dos vídeos (video/*.mjs apaga ao terminar)
+*-quadros/
