@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Ingamen Studio · palco das peças</title>
+<!-- Palco 1440×810 dos vídeos das peças: legenda grande em cima (continua legível no celular) e as janelas embaixo.
+     O que acontece em cada instante está no roteiro de cada peça; quem move tudo é palco.mjs. -->
+<style>
+@font-face{font-family:Mincho;src:url("../../marca/fontes/mincho-800.woff2") format("woff2");font-weight:800}
+@font-face{font-family:Dela;src:url("../../marca/fontes/dela-400.woff2") format("woff2");font-weight:400}
+:root{--sakura:#f7c6d3;--rosa:#ee7aa0;--hanko:#d8343f;--creme:#fffaf6}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1440px;height:810px;overflow:hidden;background:#14040a}
+#clarao,#carimbo,#fala,#veu{pointer-events:none}
+#palco{position:relative;width:1440px;height:810px;overflow:hidden;color:var(--creme);
+  background:radial-gradient(75% 70% at 55% 45%,#4a1020 0%,#26080f 55%,#100307 100%)}
+#fala{position:absolute;left:0;right:0;top:0;height:134px;display:flex;align-items:center;justify-content:center;gap:.28em;
+  font:800 60px/1 Mincho,serif;letter-spacing:-.01em;white-space:nowrap;z-index:20}
+#fala b{font:400 .94em/1 Dela,sans-serif;color:var(--rosa)}
+.jan{position:absolute;left:50px;top:134px;width:1340px;height:640px;border-radius:18px;overflow:hidden;background:#1b1719;
+  box-shadow:0 30px 70px #000b,0 0 0 2px #f7c6d34d;visibility:hidden}
+.cena{position:absolute;left:0;top:0;width:1675px;height:800px;transform-origin:0 0}
+.cena iframe{position:absolute;left:0;border:0;width:1675px;background:#fff}
+.barra{position:absolute;left:0;right:0;height:56px;display:flex;align-items:center;gap:14px;padding:0 22px;font:500 24px system-ui,sans-serif}
+.barra.url{top:0;background:#2b2528}
+.barra.favs{top:56px;background:var(--creme);color:#1a1216}
+.barra i{width:16px;height:16px;border-radius:50%;background:#6d5f64}
+.barra .campo{flex:1;margin-left:14px;background:#171315;border-radius:999px;padding:7px 24px;color:#f3dfe4}
+.fav{display:inline-flex;align-items:center;gap:10px;padding:6px 16px;border-radius:9px;font-weight:800;letter-spacing:.05em}
+.fav.on{background:var(--sakura)}
+.selo{position:absolute;z-index:3;padding:10px 26px;border-radius:999px;background:var(--hanko);color:#fff;font:400 34px/1 Dela,sans-serif;opacity:0}
+#carimbo{position:absolute;z-index:26;left:720px;top:450px;padding:14px 38px;border:11px solid var(--hanko);border-radius:24px;color:var(--hanko);
+  background:#fffaf6f2;font:400 96px/1.1 Dela,sans-serif;white-space:nowrap;opacity:0}
+#clarao{position:absolute;inset:0;background:#fff;opacity:0;z-index:25;pointer-events:none}
+#cur{position:absolute;left:0;top:0;z-index:31;width:52px;height:52px;pointer-events:none;filter:drop-shadow(0 4px 5px #0008)}
+#onda{position:absolute;left:0;top:0;z-index:30;width:104px;height:104px;margin:-46px 0 0 -46px;border-radius:50%;border:6px solid var(--rosa);background:#ee7aa033;pointer-events:none;opacity:0}
+#veu{position:absolute;left:0;right:0;bottom:0;top:0;background:#14040a;z-index:40;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="palco">
+  <div id="fala"></div>
+  <div id="janelas"></div>
+  <div id="clarao"></div><div id="carimbo">capturado!</div>
+  <div id="onda"></div>
+  <svg id="cur" viewBox="0 0 24 24"><path d="M4 2l15 11-6.5 1.2L16 21l-3 1.4-3.4-6.8L5 19.5z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg>
+  <div id="veu"></div>
+</div>
+<script>
+window.novaJanela = ({ nome, url, barra, fav, html }) => {
+  const j = document.createElement('div'); j.className = 'jan'; j.id = 'j-' + nome;
+  const c = document.createElement('div'); c.className = 'cena'; j.append(c);
+  const alto = (barra ? 56 : 0) + (fav ? 56 : 0);
+  if (barra) c.insertAdjacentHTML('beforeend', `<div class="barra url"><i></i><i></i><i></i><span class="campo">${barra}</span></div>`);
+  if (fav) c.insertAdjacentHTML('beforeend', '<div class="barra favs"><span class="fav">✿ CAPTURAR</span></div>');
+  if (html) c.insertAdjacentHTML('beforeend', html);
+  if (url) { const f = document.createElement('iframe'); f.name = nome; f.style.top = alto + 'px'; f.style.height = 800 - alto + 'px'; f.src = url; c.append(f); }
+  document.getElementById('janelas').append(j);
+  return alto;
+};
+// um quadro de uma vez: { seletor: { propriedade: valor, html, classe } }
+window.aplicar = q => { for (const [s, v] of Object.entries(q)) for (const e of document.querySelectorAll(s)) for (const [k, x] of Object.entries(v)) {
+  if (k === 'html') { if (e.__h !== x) { e.innerHTML = x; e.__h = x; } } else if (k === 'classe') { if (e.className !== x) e.className = x; } else e.style[k] = x;
+} };
+</script>
+</body>
+</html>

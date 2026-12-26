@@ -60,28 +60,19 @@ test('o nome aparece inteiro no logo e em uma frase logo depois do título', () 
   assert.ok(fim <= telas, `a frase (${fim}) não entra na área das telas (${telas})`);
 }));
 
-test('quatro peças no começo do conteúdo', () => comLanding({}, async ({ page }) => {
-  const nomes = await page.$$eval('main .mesa button.peca', ps => ps.map(p => p.textContent.trim()));
-  assert.equal(nomes.length, 4);
-  for (const n of ['Studio', 'Precisão', 'Textos', 'Importar']) assert.ok(nomes.some(t => t.includes(n)), n);
+// As oito peças da mesa, na ordem: uma ideia em cada, com painel, print e vídeo do mesmo nome
+const PECAS = ['link', 'capturar', 'github', 'editar', 'textos', 'comparar', 'imprimir', 'exportar'];
+test('oito peças no começo do conteúdo, cada uma com o seu painel', () => comLanding({}, async ({ page }) => {
+  const pecas = await page.$$eval('main .mesa button.peca', ps => ps.map(p => [p.getAttribute('aria-controls'), p.querySelector('strong').textContent.toLowerCase()]));
+  assert.deepEqual(pecas, PECAS.map(p => [`painel-${p}`, p]));
 }));
 
 test('recursos com print e alt', () => comLanding({ semJs: true }, async ({ page }) => {
   for (const img of await page.$$('.painel img')) { await img.scrollIntoViewIfNeeded(); await page.waitForFunction(i => i.complete, img); }
   const imgs = await page.$$eval('.painel', ss => ss.map(s => { const i = s.querySelector('img'); return i && { alt: i.alt, ok: i.complete && i.naturalWidth > 0 }; }));
-  assert.equal(imgs.length, 4);
+  assert.equal(imgs.length, 8);
   for (const i of imgs.filter(Boolean)) { assert.ok(i.alt.trim()); assert.ok(i.ok); }
-  assert.equal(imgs.filter(Boolean).length, 4, 'os quatro recursos têm print');
-}));
-
-test('Importar abre a mesa e mostra as três formas', () => comLanding({}, async ({ page }) => {
-  const primeira = await page.$eval('main .mesa li:first-child button.peca', p => ({ alvo: p.getAttribute('aria-controls'), txt: p.textContent }));
-  assert.equal(primeira.alvo, 'painel-importar'); assert.match(primeira.txt, /Importar/);
-  const formas = await page.$$eval('#painel-importar .formas li', ls => ls.map(l => l.textContent));
-  assert.equal(formas.length, 3);
-  for (const [i, f] of ['Do computador', 'Do GitHub', 'Por link'].entries()) assert.match(formas[i], new RegExp(f));
-  assert.match(formas[2], /JavaScript/);
-  assert.match(await page.textContent('#painel-importar .nota'), /node cli\/importella\.js/);
+  assert.equal(imgs.filter(Boolean).length, 8, 'todos os recursos têm print');
 }));
 
 test('como foi feito', () => comLanding({}, async ({ page }) => {
@@ -95,7 +86,7 @@ test('contraste do topo, do botão e dos títulos', () => comLanding({}, async (
   for (const sel of ['header.palco h1', 'header.palco h1 .rosa', 'header.palco .frase', 'header.palco a.btn.pri', 'header.palco a.btn.sec'])
     assert.ok(contraste(await cor(sel), await fundoDe(page, sel)) >= 4.5, sel);
   const pecas = await page.$$('main button.peca');
-  assert.equal(pecas.length, 4);
+  assert.equal(pecas.length, 8);
   for (const pc of pecas) {
     await pc.click(); const id = await pc.getAttribute('aria-controls');
     for (const sel of [`#${id} h2`, `#${id} p`, `#${id} .rotulo`]) assert.ok(contraste(await cor(sel), await fundoDe(page, sel)) >= 4.5, sel);
@@ -172,7 +163,7 @@ test('celular 360px: as duas telas cabem sem cortar', () => comLanding({ largura
 
 test('cada peça abre o painel com o mesmo número', () => comLanding({}, async ({ page }) => {
   const pecas = await page.$$eval('main button.peca', ps => ps.map(p => ({ num: p.querySelector('.num').textContent.trim(), alvo: p.getAttribute('aria-controls') })));
-  assert.equal(new Set(pecas.map(p => p.alvo)).size, 4, 'duas peças levam ao mesmo lugar');
+  assert.equal(new Set(pecas.map(p => p.alvo)).size, 8, 'duas peças levam ao mesmo lugar');
   for (const { num, alvo } of pecas) {
     const rotulo = await page.$eval(`#${alvo}.painel .rotulo`, el => el.textContent);
     assert.match(rotulo, new RegExp(`^0${num} `), `peça ${num} leva a "${rotulo}"`);
@@ -281,7 +272,7 @@ test('título com três tamanhos e duas fontes', () => comLanding({}, async ({ p
 }));
 
 test('kanji decorativos em cada seção e escondidos do leitor de tela', () => comLanding({}, async ({ page }) => {
-  assert.equal((await page.$$('.painel .kanji')).length, 4);
+  assert.equal((await page.$$('.painel .kanji')).length, 8);
   const expostos = await page.$$eval('.kanji, .hanko, .vertical, .assinatura, .faixa-nome', els => els.filter(e => !e.closest('[aria-hidden="true"]')).map(e => e.className));
   assert.deepEqual(expostos, []);
   assert.match(await page.textContent('footer .assinatura'), /ingamen/);
@@ -301,6 +292,7 @@ test('topo preto com o nome gigante cortado em cima', () => comLanding({}, async
 
 const abertos = page => page.$$eval('.painel', ps => ps.filter(p => !p.hidden && getComputedStyle(p).display !== 'none').map(p => p.id));
 const expandidas = page => page.$$eval('main button.peca', ps => ps.map(p => p.getAttribute('aria-expanded')));
+const soAberta = n => PECAS.map((_, i) => String(i + 1 === n));   // 0 = nenhuma
 const peca = n => `main .mesa li:nth-child(${n}) button.peca`;
 
 // Até 980px de largura (tablet e celular) o recurso abre numa gaveta embaixo das peças; acima disso fica ao lado delas.
@@ -308,28 +300,28 @@ const TABLET = { largura: 900, altura: 900 };
 
 test('tablet: nada aberto ao carregar, com a dica', () => comLanding(TABLET, async ({ page }) => {
   assert.deepEqual(await abertos(page), []);
-  assert.deepEqual(await expandidas(page), ['false', 'false', 'false', 'false']);
+  assert.deepEqual(await expandidas(page), soAberta(0));
   assert.ok(await page.isVisible('.dica')); assert.match(await page.$eval('.dica', el => el.innerText), /Clique em uma peça/i);
 }));
 
 test('computador: a primeira peça já vem aberta, com o print à esquerda e o texto embaixo das peças', () => comLanding({}, async ({ page }) => {
-  assert.deepEqual(await abertos(page), ['painel-importar']);
-  assert.deepEqual(await expandidas(page), ['true', 'false', 'false', 'false']);
+  assert.deepEqual(await abertos(page), ['painel-link']);
+  assert.deepEqual(await expandidas(page), soAberta(1));
   const caixa = sel => page.$eval(sel, el => { const r = el.getBoundingClientRect(); return { esq: r.left, dir: r.right, topo: r.top + scrollY, base: r.bottom + scrollY }; });
-  const [janela, mesa, texto, faixa] = [await caixa('#painel-importar .janela'), await caixa('main .mesa'), await caixa('#painel-importar .texto'), await caixa('.mesa-faixa')];
+  const [janela, mesa, texto, faixa] = [await caixa('#painel-link .janela'), await caixa('main .mesa'), await caixa('#painel-link .texto'), await caixa('.mesa-faixa')];
   assert.ok(janela.dir < mesa.esq, 'o print não ficou à esquerda das peças');
   assert.ok(janela.topo < mesa.base && janela.base > mesa.topo, 'o print não ficou na altura das peças');
   assert.ok(texto.topo >= mesa.base && Math.abs(texto.esq - mesa.esq) < 2, 'o texto não ficou embaixo das peças');
   assert.ok(janela.base <= faixa.base && texto.base <= faixa.base, 'algo vazou da faixa');
-  assert.ok(await page.isVisible('#painel-importar h2')); assert.ok(await page.isVisible('#painel-importar img'));
+  assert.ok(await page.isVisible('#painel-link h2')); assert.ok(await page.isVisible('#painel-link img'));
 }));
 
 test('computador: clicar em outra peça troca, e clicar na aberta não fecha', () => comLanding({}, async ({ page }) => {
-  await page.click(peca(4)); assert.deepEqual(await abertos(page), ['painel-textos']);
-  await page.click(peca(4)); assert.deepEqual(await abertos(page), ['painel-textos'], 'no computador sempre fica uma aberta');
-  await page.focus(peca(4)); await page.keyboard.press('Escape'); assert.deepEqual(await abertos(page), ['painel-textos']);
-  await page.focus(peca(1)); await page.keyboard.press('Enter'); assert.deepEqual(await abertos(page), ['painel-importar']);
-  assert.ok(await page.isVisible('#painel-importar img'));
+  await page.click(peca(4)); assert.deepEqual(await abertos(page), ['painel-editar']);
+  await page.click(peca(4)); assert.deepEqual(await abertos(page), ['painel-editar'], 'no computador sempre fica uma aberta');
+  await page.focus(peca(4)); await page.keyboard.press('Escape'); assert.deepEqual(await abertos(page), ['painel-editar']);
+  await page.focus(peca(1)); await page.keyboard.press('Enter'); assert.deepEqual(await abertos(page), ['painel-link']);
+  assert.ok(await page.isVisible('#painel-link img'));
 }));
 
 test('computador: trocar de peça não muda a altura da faixa nem rola a página', () => comLanding({}, async ({ page }) => {
@@ -339,7 +331,7 @@ test('computador: trocar de peça não muda a altura da faixa nem rola a página
   const partes = () => page.evaluate(() => { const p = document.querySelector('.painel:not([hidden])'), h = s => Math.round(p.querySelector(s)?.getBoundingClientRect().height);
     return { texto: h('.texto'), janela: h('.janela'), mesa: Math.round(document.querySelector('.mesa').getBoundingClientRect().height) }; });
   const antes = await medir();
-  for (const n of [2, 3, 4, 1]) { await page.click(peca(n)); await page.waitForTimeout(450); assert.deepEqual(await medir(), antes, `peça ${n}: ${JSON.stringify(await partes())}`); }
+  for (const n of [2, 3, 4, 5, 6, 7, 8, 1]) { await page.click(peca(n)); await page.waitForTimeout(450); assert.deepEqual(await medir(), antes, `peça ${n}: ${JSON.stringify(await partes())}`); }
 }));
 
 test('computador estreito (1024px): cabe sem rolar para o lado', () => comLanding({ largura: 1024, altura: 768 }, async ({ page }) => {
@@ -351,23 +343,23 @@ test('computador estreito (1024px): cabe sem rolar para o lado', () => comLandin
 test('alargar a janela do tablet para o computador abre a primeira peça', () => comLanding(TABLET, async ({ page }) => {
   assert.deepEqual(await abertos(page), []);
   await page.setViewportSize({ width: 1300, height: 900 }); await page.waitForTimeout(200);
-  assert.deepEqual(await abertos(page), ['painel-importar']);
+  assert.deepEqual(await abertos(page), ['painel-link']);
   await page.setViewportSize({ width: 900, height: 900 }); await page.waitForTimeout(200);
-  assert.deepEqual(await abertos(page), ['painel-importar'], 'estreitar não fecha o que estava aberto');
+  assert.deepEqual(await abertos(page), ['painel-link'], 'estreitar não fecha o que estava aberto');
   await page.click(peca(1)); assert.deepEqual(await abertos(page), [], 'de volta à gaveta, clicar de novo fecha');
 }));
 
 test('tablet: clique abre, outra peça troca, a mesma de novo fecha', () => comLanding(TABLET, async ({ page }) => {
-  await page.click(peca(1)); assert.deepEqual(await abertos(page), ['painel-importar']);
-  assert.deepEqual(await expandidas(page), ['true', 'false', 'false', 'false']);
-  await page.click(peca(4)); assert.deepEqual(await abertos(page), ['painel-textos']);
+  await page.click(peca(1)); assert.deepEqual(await abertos(page), ['painel-link']);
+  assert.deepEqual(await expandidas(page), soAberta(1));
+  await page.click(peca(4)); assert.deepEqual(await abertos(page), ['painel-editar']);
   await page.click(peca(4)); assert.deepEqual(await abertos(page), []);
-  assert.deepEqual(await expandidas(page), ['false', 'false', 'false', 'false']);
+  assert.deepEqual(await expandidas(page), soAberta(0));
 }));
 
 test('tablet, teclado: Enter abre e Esc fecha devolvendo o foco', () => comLanding(TABLET, async ({ page }) => {
   await page.focus(peca(3)); await page.keyboard.press('Enter');
-  assert.deepEqual(await abertos(page), ['painel-reguas']);
+  assert.deepEqual(await abertos(page), ['painel-github']);
   await page.keyboard.press('Escape');
   assert.deepEqual(await abertos(page), []);
   assert.ok(await page.$eval(peca(3), el => el === document.activeElement), 'foco não voltou para a peça');
@@ -380,8 +372,8 @@ test('tablet: abrir não faz a página pular', () => comLanding(TABLET, async ({
   assert.equal(await page.evaluate(() => scrollY), antes);
 }));
 
-test('sem JavaScript, os quatro recursos aparecem', () => comLanding({ semJs: true }, async ({ page }) => {
-  assert.equal((await abertos(page)).length, 4);
+test('sem JavaScript, os oito recursos aparecem', () => comLanding({ semJs: true }, async ({ page }) => {
+  assert.equal((await abertos(page)).length, 8);
 }));
 
 test('celular 360px com a gaveta aberta não rola para o lado', () => comLanding({ largura: 360, altura: 740 }, async ({ page }) => {
@@ -436,11 +428,15 @@ test('comparação: três ferramentas, com o que o Studio não faz e a data do l
   assert.equal(await page.getAttribute('#comparar a', 'href'), 'alternativa-ao-figma/');
 }));
 
-test('novidades: a landing diz onde cada uma funciona', () => comLanding({}, async ({ page }) => {
-  assert.match(await page.textContent('#painel-importar .formas li:nth-child(2)'), /GitHub.*No computador.*capturar cada estado/s);
-  assert.match(await page.textContent('#painel-importar .formas li:nth-child(3)'), /10 por dia/);
-  assert.match(await page.textContent('#painel-estudio'), /vínculos.*prévia/s);
-  assert.match(await page.textContent('#painel-reguas'), /compare com o original lado a lado/);
+test('as peças dizem onde cada recurso funciona e o seu limite', () => comLanding({}, async ({ page }) => {
+  const diz = async (p, re) => assert.match(await page.textContent(`#painel-${p}`), re);
+  await diz('link', /JavaScript.*10 páginas por dia/s);
+  await diz('capturar', /CAPTURAR.*No computador.*bloqueiam/s);
+  await diz('github', /No computador.*HTML, CSS e JavaScript puros/s);
+  await diz('textos', /português e inglês/);
+  await diz('comparar', /zoom e a rolagem andam juntos/);
+  await diz('imprimir', /centímetros.*300 dpi/s);
+  assert.equal(await page.$('#navegar'), null, 'a seção virou a peça Capturar');
 }));
 
 test('sem as seções antigas', () => comLanding({}, async ({ page }) => {
@@ -452,15 +448,15 @@ const centro = async (page, sel) => { const b = await page.$eval(sel, el => { el
 
 test('segurar abre antes de soltar, e soltar não fecha', () => comLanding({}, async ({ page }) => {
   await centro(page, peca(1)); await page.mouse.down(); await page.waitForTimeout(700);
-  assert.deepEqual(await abertos(page), ['painel-importar'], 'não abriu segurando');
+  assert.deepEqual(await abertos(page), ['painel-link'], 'não abriu segurando');
   await page.mouse.up(); await page.waitForTimeout(200);
-  assert.deepEqual(await abertos(page), ['painel-importar'], 'soltar fechou');
+  assert.deepEqual(await abertos(page), ['painel-link'], 'soltar fechou');
 }));
 
 test('soltar cedo conta como um clique só', () => comLanding({}, async ({ page }) => {
   await centro(page, peca(3)); await page.mouse.down(); await page.waitForTimeout(100); await page.mouse.up();
   await page.waitForTimeout(700);
-  assert.deepEqual(await abertos(page), ['painel-reguas']);
+  assert.deepEqual(await abertos(page), ['painel-github']);
 }));
 
 test('segurar não abre menu nem seleciona texto', () => comLanding({}, async ({ page }) => {
@@ -477,7 +473,7 @@ test('peça aberta fica vermelha e legível', () => comLanding({}, async ({ page
 
 test('menos movimento: segurar ainda abre, sem animação', () => comLanding({ menosMovimento: true }, async ({ page }) => {
   await centro(page, peca(4)); await page.mouse.down(); await page.waitForTimeout(700);
-  assert.deepEqual(await abertos(page), ['painel-textos']);
+  assert.deepEqual(await abertos(page), ['painel-editar']);
   assert.equal(await rodando(page), 0);
   await page.mouse.up();
 }));
@@ -489,7 +485,7 @@ test('celular: segurar e soltar depois da página rolar abre a mesma peça', () 
   await page.waitForTimeout(1200);
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await page.waitForTimeout(500);
-  assert.deepEqual(await abertos(page), ['painel-estudio']);
+  assert.deepEqual(await abertos(page), ['painel-capturar']);
 }));
 
 test('as peças sobem com o mouse e com o foco', () => comLanding({}, async ({ page }) => {
@@ -503,7 +499,7 @@ test('as peças sobem com o mouse e com o foco', () => comLanding({}, async ({ p
 test('Esc longe das peças não fecha a gaveta nem puxa o foco', () => comLanding({}, async ({ page }) => {
   await page.click(peca(2));
   await page.focus('#feito a.link'); await page.keyboard.press('Escape');
-  assert.deepEqual(await abertos(page), ['painel-estudio']);
+  assert.deepEqual(await abertos(page), ['painel-capturar']);
   assert.ok(await page.$eval('#feito a.link', el => el === document.activeElement));
 }));
 
@@ -532,7 +528,7 @@ test('tablet: segurar a peça aberta esvazia o vermelho em vez de encher de novo
 test('celular: ao abrir fora da tela, a gaveta sobe até o topo', () => comLanding({ largura: 360, altura: 740 }, async ({ page }) => {
   await page.$eval(peca(4), el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
   await page.click(peca(4)); await page.waitForTimeout(900);
-  const topo = await page.$eval('#painel-textos', el => el.getBoundingClientRect().top);
+  const topo = await page.$eval('#painel-editar', el => el.getBoundingClientRect().top);
   assert.ok(topo >= 0 && topo <= 120, `gaveta com o topo em ${topo}px`);
 }));
 
@@ -635,7 +631,7 @@ const verMesa = async page => { await page.$eval('.mesa-faixa', e => e.scrollInt
 test('cada gaveta tem um vídeo mudo, em loop, sem pré-carga, por cima do print', () => comLanding({}, async ({ page }) => {
   const vs = await page.$$eval('.painel', ps => ps.map(p => { const v = p.querySelector('.janela video'); return v && { id: p.id, src: v.getAttribute('src'),
     mudo: v.muted, loop: v.loop, inline: v.hasAttribute('playsinline'), preload: v.getAttribute('preload'), oculto: v.getAttribute('aria-hidden'), print: !!p.querySelector('.janela img') }; }));
-  assert.equal(vs.filter(Boolean).length, 4);
+  assert.equal(vs.filter(Boolean).length, 8);
   for (const v of vs) {
     assert.equal(v.src, `video/prontos/${v.id.replace('painel-', '')}.mp4`);
     assert.ok(fs.existsSync(path.join(raiz, v.src)), `falta ${v.src}`);
@@ -646,39 +642,38 @@ test('cada gaveta tem um vídeo mudo, em loop, sem pré-carga, por cima do print
 test('a gaveta aberta e à vista toca o seu vídeo; as outras ficam paradas', () => comLanding({ antes: espiarVideo }, async ({ page }) => {
   assert.deepEqual(await tocando(page), [], 'fora da vista ainda não toca');
   await verMesa(page);
-  assert.deepEqual(await esperaTocando(page, ['painel-importar']), ['painel-importar']);
-  await page.click(peca(2)); assert.deepEqual(await esperaTocando(page, ['painel-estudio']), ['painel-estudio']);
+  assert.deepEqual(await esperaTocando(page, ['painel-link']), ['painel-link']);
+  await page.click(peca(2)); assert.deepEqual(await esperaTocando(page, ['painel-capturar']), ['painel-capturar']);
   await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(150);
   assert.deepEqual(await esperaTocando(page, []), [], 'rolou para longe: para');
 }));
 
 test('celular: fechar a gaveta para o vídeo', () => comLanding({ largura: 390, altura: 844, antes: espiarVideo }, async ({ page }) => {
   await page.click(peca(3)); await page.waitForTimeout(400);
-  assert.deepEqual(await esperaTocando(page, ['painel-reguas']), ['painel-reguas']);
+  assert.deepEqual(await esperaTocando(page, ['painel-github']), ['painel-github']);
   await page.click(peca(3)); await page.waitForTimeout(150);
   assert.deepEqual(await esperaTocando(page, []), []);
 }));
 
-test('Navegar e capturar: o vídeo só toca à vista, e o texto diz que é no computador', () => comLanding({ antes: espiarVideo }, async ({ page }) => {
-  const toca = () => page.$eval('#navegar video', v => !!v.dataset.tocando);
-  assert.equal(await toca(), false);
-  await page.$eval('#navegar', e => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
-  await page.waitForFunction(() => document.querySelector('#navegar video').dataset.tocando, null, { timeout: 2000 });
-  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
-  await page.waitForFunction(() => !document.querySelector('#navegar video').dataset.tocando, null, { timeout: 2000 });
-  const v = await page.$eval('#navegar video', v => ({ src: v.getAttribute('src'), preload: v.getAttribute('preload') }));
-  assert.ok(fs.existsSync(path.join(raiz, v.src)), v.src); assert.equal(v.preload, 'none');
-  assert.match(await page.textContent('#navegar'), /No computador/);
-}));
-
-test('menos movimento: o vídeo do Navegar e capturar não toca; em 360px a seção cabe', () => comLanding({ largura: 360, altura: 740, menosMovimento: true, antes: espiarVideo }, async ({ page }) => {
-  await page.$eval('#navegar .janela', e => e.scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(200);
-  assert.equal(await page.$eval('#navegar video', v => !!v.dataset.tocando), false);
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 360);
-}));
-
-test('menos movimento: nenhum vídeo toca, fica o print', () => comLanding({ menosMovimento: true, antes: espiarVideo }, async ({ page }) => {
+test('menos movimento: nenhum vídeo toca sozinho, fica o print, e o botão de tocar funciona', () => comLanding({ menosMovimento: true, antes: espiarVideo }, async ({ page }) => {
   await verMesa(page); await page.click(peca(2)); await page.waitForTimeout(150);
   assert.deepEqual(await tocando(page), []);
-  assert.ok(await page.isVisible('#painel-estudio img'));
+  assert.ok(await page.isVisible('#painel-capturar img'));
+  assert.equal(await page.getAttribute('#painel-capturar .toca', 'aria-label'), 'Tocar o vídeo: Capturar');
+  await page.click('#painel-capturar .toca');
+  assert.deepEqual(await esperaTocando(page, ['painel-capturar']), ['painel-capturar']);
+  await page.click(peca(5)); assert.deepEqual(await esperaTocando(page, ['painel-textos']), ['painel-textos'], 'a escolha vale para as outras peças');
+}));
+
+test('o vídeo que toca sozinho pode ser pausado, e continua pausado na peça seguinte', () => comLanding({ antes: espiarVideo }, async ({ page }) => {
+  await verMesa(page); await esperaTocando(page, ['painel-link']);
+  const b = await page.$eval('#painel-link .toca', e => ({ nome: e.getAttribute('aria-label'), w: e.offsetWidth, h: e.offsetHeight }));
+  assert.equal(b.nome, 'Pausar o vídeo: Link'); assert.ok(b.w >= 44 && b.h >= 44, 'alvo de toque');
+  await page.focus('#painel-link .toca'); await page.keyboard.press('Enter');
+  assert.deepEqual(await esperaTocando(page, []), []);
+  await page.click(peca(3)); await page.waitForTimeout(150); assert.deepEqual(await tocando(page), []);
+}));
+
+test('sem JavaScript, o botão de tocar não aparece', () => comLanding({ semJs: true }, async ({ page }) => {
+  assert.equal(await page.isVisible('#painel-link .toca'), false);
 }));
