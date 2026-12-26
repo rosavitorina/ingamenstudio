@@ -91,6 +91,12 @@ caso('réguas: unidade em cm e pol, salva no projeto e fora do HTML', async ({ p
   await page.reload(); await page.waitForSelector('body[data-pronto]');
   assert.equal(await page.inputValue('#rulUnit'), 'pol');                  // volta salva
 });
+caso('réguas: o seletor de unidade não estica na barra de baixo', async ({ page }) => {
+  const { w, opcao } = await page.$eval('#rulUnit', s => ({ w: s.getBoundingClientRect().width, opcao: s.scrollWidth }));
+  assert.ok(w < 110, `seletor com ${w}px de largura`);
+  assert.ok(w >= opcao - 1, 'o texto da opção cabe');
+});
+
 caso('réguas: guia arrastada de volta para a régua é removida', async ({ page }) => {
   await page.check('#rulOn');
   await page.evaluate(() => { scr().guides = [{ o: 'v', pos: 100 }]; commit(); render(); });
