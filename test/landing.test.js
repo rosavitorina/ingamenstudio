@@ -402,10 +402,14 @@ test('STUDIO em destaque: maior que os secundários e legível no hover e no foc
   const area = sel => page.$eval(sel, e => e.offsetWidth * e.offsetHeight);
   assert.ok(await area('a.btn.studio') > 2 * await area('a.btn.sec'), 'maior que "Ver no GitHub"');
   assert.ok(await area('a.btn.studio') > 2 * await area('#atalho'), 'maior que "Instalar"');
+  // o fundo é um degradê: o texto tem de ser legível em todas as paradas
+  const ler = () => page.$eval('a.btn.studio', e => ({ cor: getComputedStyle(e).color, fundos: getComputedStyle(e).backgroundImage.match(/rgb\([^)]+\)/g) }));
+  const parado = await ler();
+  assert.equal(parado.fundos.length, 2); for (const f of parado.fundos) assert.ok(contraste(parado.cor, f) >= 4.5, JSON.stringify(parado));
   for (const agir of [() => page.hover('a.btn.studio'), async () => { await page.mouse.move(0, 0); await page.focus('.pular'); await page.keyboard.press('Tab'); }]) {
     await agir(); await page.waitForTimeout(300);
-    const c = await page.$eval('a.btn.studio', e => ({ cor: getComputedStyle(e).color, fundo: getComputedStyle(e).backgroundColor }));
-    assert.notEqual(c.fundo, 'rgb(0, 0, 0)', 'reage'); assert.ok(contraste(c.cor, c.fundo) >= 4.5, JSON.stringify(c));
+    const c = await ler();
+    assert.notDeepEqual(c, parado, 'reage'); for (const f of c.fundos) assert.ok(contraste(c.cor, f) >= 4.5, JSON.stringify(c));
   }
 }));
 
