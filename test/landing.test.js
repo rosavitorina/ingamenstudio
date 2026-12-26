@@ -276,7 +276,8 @@ test('título com três tamanhos e duas fontes', () => comLanding({}, async ({ p
   assert.equal(new Set(partes.map(p => p.t)).size, 3, 'tamanhos iguais');
   assert.match(partes[0].f, /Mincho/);
   assert.match(partes[2].f, /Dela/);
-  assert.ok(partes[0].t >= 2.5 * partes[1].t, 'contraste de escala fraco entre "Crie" e "no navegador,"');
+  assert.ok(partes[0].t >= 2.5 * partes[1].t, 'contraste de escala fraco entre as duas primeiras linhas');
+  assert.equal((await page.textContent('header.palco h1')).trim(), 'Edite qualquer site no navegador, sem login.', 'o título diz o que o Studio faz');
 }));
 
 test('kanji decorativos em cada seção e escondidos do leitor de tela', () => comLanding({}, async ({ page }) => {
@@ -391,6 +392,55 @@ test('celular 360px com a gaveta aberta não rola para o lado', () => comLanding
 test('depois dos botões, o Tab chega às peças', () => comLanding({}, async ({ page }) => {
   for (let i = 0; i < 5; i++) await page.keyboard.press('Tab');
   assert.ok(await page.$eval(peca(1), el => el === document.activeElement));
+}));
+
+test('a chamada para abrir o Studio aparece junto do botão', () => comLanding({}, async ({ page }) => {
+  assert.match(await page.textContent('.acoes .abre'), /sem instalar/);
+}));
+
+test('STUDIO em destaque: maior que os secundários e legível no hover e no foco', () => comLanding({ menosMovimento: true }, async ({ page }) => {
+  const area = sel => page.$eval(sel, e => e.offsetWidth * e.offsetHeight);
+  assert.ok(await area('a.btn.studio') > 2 * await area('a.btn.sec'), 'maior que "Ver no GitHub"');
+  assert.ok(await area('a.btn.studio') > 2 * await area('#atalho'), 'maior que "Instalar"');
+  // o fundo é um degradê: o texto tem de ser legível em todas as paradas
+  const ler = () => page.$eval('a.btn.studio', e => ({ cor: getComputedStyle(e).color, fundos: getComputedStyle(e).backgroundImage.match(/rgb\([^)]+\)/g) }));
+  const parado = await ler();
+  assert.equal(parado.fundos.length, 2); for (const f of parado.fundos) assert.ok(contraste(parado.cor, f) >= 4.5, JSON.stringify(parado));
+  for (const agir of [() => page.hover('a.btn.studio'), async () => { await page.mouse.move(0, 0); await page.focus('.pular'); await page.keyboard.press('Tab'); }]) {
+    await agir(); await page.waitForTimeout(300);
+    const c = await ler();
+    assert.notDeepEqual(c, parado, 'reage'); for (const f of c.fundos) assert.ok(contraste(c.cor, f) >= 4.5, JSON.stringify(c));
+  }
+}));
+
+test('comparação: texto legível sobre o papel e sobre a coluna do Studio, também no celular', async () => {
+  for (const largura of [1440, 360]) await comLanding({ largura }, async ({ page }) => {
+    for (const sel of ['h2', 'h2 em', 'tbody th', 'td:nth-child(2)', 'td:nth-child(3)', 'p', 'a'].map(s => '#comparar ' + s))
+      assert.ok(contraste(await page.$eval(sel, e => getComputedStyle(e).color), await fundoDe(page, sel)) >= 4.5, sel);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), largura);
+  });
+});
+
+test('o título fica em três linhas em qualquer largura', async () => {
+  for (const largura of [360, 390, 768, 1024, 1280, 1440]) await comLanding({ largura }, async ({ page }) => {
+    await page.evaluate(() => document.fonts.ready);
+    const r = await page.$eval('h1 .menor', e => { const g = document.createRange(); g.selectNodeContents(e); return [g.getBoundingClientRect().right, document.querySelector('header .heroi').getBoundingClientRect().right]; });
+    assert.ok(r[0] <= r[1], `${largura}: ${r}`);
+  });
+});
+
+test('comparação: três ferramentas, com o que o Studio não faz e a data do levantamento', () => comLanding({}, async ({ page }) => {
+  assert.deepEqual(await page.$$eval('#comparar thead th', ts => ts.map(t => t.textContent)), ['Ingamen Studio', 'Figma', 'Webflow']);
+  const t = await page.textContent('#comparar');
+  assert.match(t, /Editar em equipe, ao vivoNão/); assert.match(t, /dezembro de 2026/); assert.match(t, /sem ligação/);
+  assert.equal(await page.getAttribute('#comparar a', 'href'), 'alternativa-ao-figma/');
+}));
+
+test('novidades: a landing diz onde cada uma funciona', () => comLanding({}, async ({ page }) => {
+  assert.match(await page.textContent('#painel-importar .formas li:nth-child(2)'), /GitHub.*No computador.*capturar cada estado/s);
+  assert.match(await page.textContent('#painel-importar .formas li:nth-child(3)'), /10 por dia/);
+  assert.match(await page.textContent('#painel-estudio'), /vínculos.*prévia/s);
+  assert.match(await page.textContent('#painel-reguas'), /compare com o original lado a lado/);
 }));
 
 test('sem as seções antigas', () => comLanding({}, async ({ page }) => {
