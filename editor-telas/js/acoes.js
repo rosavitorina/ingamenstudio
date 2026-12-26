@@ -130,7 +130,7 @@ document.addEventListener('click', e => {
     grot: () => girarSelecao(parseFloat($('#gRot').value) || 0), gscale: () => escalarSelecao(parseFloat($('#gScale').value) || 100),
     estdef: usarComoPadrao, esttela: () => aplicarPadrao('tela'), estproj: () => aplicarPadrao('projeto'), estlimpa: limparPadrao,
     ajustarimg: ajustarCaixaImagem,
-    capture: showCapture, implink: linkImportar, github: showGithub, ghlist: ghListar, ghimport: ghImportar, ghinterativo: pedirInterativo, ghabrir: abrirMarcada,
+    capture: showCapture, navegar: showNavegar, implink: linkImportar, github: showGithub, ghlist: ghListar, ghimport: ghImportar, ghinterativo: pedirInterativo, ghabrir: abrirMarcada,
     emoadd: () => { const v = $('#emoIn').value.trim(); if (!v) return toast('Digite ou cole um emoji (Win + .)'); const S = scr(); addAt('emoji:' + v, S.w / 2, S.h / 2); $('#emoIn').value = ''; },
     tema: showTema, tematroca: () => trocarTema(b.dataset.tema),   // js/tema.js
     impfile: () => { $('#modal').classList.remove('on'); $('#fileOpen').click(); },

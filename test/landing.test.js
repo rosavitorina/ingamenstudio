@@ -637,7 +637,7 @@ test('cada gaveta tem um vídeo mudo, em loop, sem pré-carga, por cima do print
     mudo: v.muted, loop: v.loop, inline: v.hasAttribute('playsinline'), preload: v.getAttribute('preload'), oculto: v.getAttribute('aria-hidden'), print: !!p.querySelector('.janela img') }; }));
   assert.equal(vs.filter(Boolean).length, 4);
   for (const v of vs) {
-    assert.equal(v.src, `video/pecas/${v.id.replace('painel-', '')}.mp4`);
+    assert.equal(v.src, `video/prontos/${v.id.replace('painel-', '')}.mp4`);
     assert.ok(fs.existsSync(path.join(raiz, v.src)), `falta ${v.src}`);
     assert.ok(v.mudo && v.loop && v.inline, v.id); assert.equal(v.preload, 'none'); assert.equal(v.oculto, 'true'); assert.ok(v.print, 'o print continua embaixo');
   }
@@ -657,6 +657,24 @@ test('celular: fechar a gaveta para o vídeo', () => comLanding({ largura: 390, 
   assert.deepEqual(await esperaTocando(page, ['painel-reguas']), ['painel-reguas']);
   await page.click(peca(3)); await page.waitForTimeout(150);
   assert.deepEqual(await esperaTocando(page, []), []);
+}));
+
+test('Navegar e capturar: o vídeo só toca à vista, e o texto diz que é no computador', () => comLanding({ antes: espiarVideo }, async ({ page }) => {
+  const toca = () => page.$eval('#navegar video', v => !!v.dataset.tocando);
+  assert.equal(await toca(), false);
+  await page.$eval('#navegar', e => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await page.waitForFunction(() => document.querySelector('#navegar video').dataset.tocando, null, { timeout: 2000 });
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  await page.waitForFunction(() => !document.querySelector('#navegar video').dataset.tocando, null, { timeout: 2000 });
+  const v = await page.$eval('#navegar video', v => ({ src: v.getAttribute('src'), preload: v.getAttribute('preload') }));
+  assert.ok(fs.existsSync(path.join(raiz, v.src)), v.src); assert.equal(v.preload, 'none');
+  assert.match(await page.textContent('#navegar'), /No computador/);
+}));
+
+test('menos movimento: o vídeo do Navegar e capturar não toca; em 360px a seção cabe', () => comLanding({ largura: 360, altura: 740, menosMovimento: true, antes: espiarVideo }, async ({ page }) => {
+  await page.$eval('#navegar .janela', e => e.scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(200);
+  assert.equal(await page.$eval('#navegar video', v => !!v.dataset.tocando), false);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 360);
 }));
 
 test('menos movimento: nenhum vídeo toca, fica o print', () => comLanding({ menosMovimento: true, antes: espiarVideo }, async ({ page }) => {

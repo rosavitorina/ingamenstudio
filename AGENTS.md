@@ -18,7 +18,7 @@ a cada push na `main`). Repositório: `rosavitorina/ingamenstudio` (público: na
 | `worker/` | Worker do Cloudflare: `/api/importar` (captura por link com Browser Run, limite diário em KV) |
 | `caixa/` | Página que roda o projeto da prévia interativa (`editor-telas/js/interativo.js`), em **outro site**: Worker `ingamenstudio-caixa`, fora do Worker principal pelo `.assetsignore`. Mudou algo aqui, publique à parte: `npx wrangler@4 deploy -c caixa/wrangler.jsonc` |
 | `sw.js` | Modo offline: a lista `ARQUIVOS` é escrita à mão e `test/offline.test.js` confere |
-| `video/` | Roteiros que geram os vídeos quadro a quadro (`video/lib.mjs`, `video/pecas/`) |
+| `video/` | Roteiros que geram os vídeos quadro a quadro (`video/lib.mjs`, `video/pecas/`). Todos os vídeos prontos ficam em `video/prontos/` (lista em `video/README.md`) |
 | `test/` | `node --test` + Playwright |
 | `docs/DECISOES.md` | Decisões de produto e de técnica, com data e motivo |
 

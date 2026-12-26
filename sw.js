@@ -9,6 +9,7 @@ const ARQUIVOS = [
   "docs/prints/estudio-recursos.png",
   "docs/prints/estudio.png",
   "docs/prints/importar.png",
+  "docs/prints/navegar.jpg",
   "docs/prints/textos.png",
   "editor-telas/",
   "editor-telas/captura.js",

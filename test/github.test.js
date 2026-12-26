@@ -116,7 +116,7 @@ caso('Importar pergunta computador ou GitHub, a aba Telas não repete o GitHub, 
   await page.click('#tabs [data-tab=screens]');
   assert.equal(await page.locator('#pane-screens [data-sa=gh]').count(), 0, 'a aba Telas não tem mais o atalho do GitHub');
   await page.click('#top [data-act=open]');
-  assert.deepEqual(await page.$$eval('#mbox .escolha b', b => b.map(x => x.textContent)), ['Do computador', 'Do GitHub', 'Por link']);
+  assert.deepEqual(await page.$$eval('#mbox .escolha b', b => b.map(x => x.textContent)), ['Do computador', 'Do GitHub', 'Por link', 'Navegar e capturar']);
   await page.click('#mbox [data-act=github]');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'ghRepo', 'o foco vai para o campo ao trocar de janela');
   await page.fill('#ghRepo', 'dono/site'); await page.fill('#ghTok', 'segredo'); await page.check('#ghLembrar');

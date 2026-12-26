@@ -178,7 +178,12 @@ ul.avisos{max-height:40vh;overflow:auto;margin:6px 0 0;padding-left:18px}
 #modal table{border-collapse:collapse}
 #modal td{padding:4px 12px 4px 0}
 #modal kbd{background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:.75rem}
-.bm{display:inline-block;background:var(--acc2);color:#fff;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:10px;cursor:grab}
+/* peça de marfim com tinta preta em todos os temas */
+.bm{display:inline-flex;align-items:center;gap:8px;vertical-align:middle;background:#fffaf6;color:#1a1216;text-decoration:none;font-weight:800;letter-spacing:.08em;padding:9px 16px 9px 12px;border-radius:10px;box-shadow:0 3px 0 #b9a59a;cursor:grab}
+.bm svg{width:22px;height:22px;flex:none}
+/* o nome do favorito é o texto do link: a flor entra nele porque o navegador não deixa pôr ícone em favorito que roda código */
+.bm-flor{position:absolute;font-size:0;letter-spacing:0}
+#navegarCap{scroll-margin-top:3.5rem;outline:none}
 #modal ol{margin:0;padding-left:20px;line-height:1.8}
 #toast{position:fixed;bottom:18px;left:16px;right:16px;margin-inline:auto;width:fit-content;max-width:min(560px,calc(100vw - 32px));overflow-wrap:anywhere;background:var(--bordo-escuro);border:1px solid var(--line);padding:9px 14px;border-radius:10px;opacity:0;transition:.25s;pointer-events:none;z-index:60}
 #toast.on{opacity:1}
@@ -360,7 +365,6 @@ summary::before{color:var(--s-texto2)}
 #modal .box{background:linear-gradient(180deg,var(--janela-a),var(--janela-b));border-color:var(--cor-topo-borda);
   --panel2:#ffffff0f; --line:#ffffff26; --bg:#0000002e}   /* superfícies translúcidas: pegam o tom da janela de cada tema */
 #toast{background:var(--bordo-escuro);border-color:#f7c6d355;color:#fff}
-.bm{background:var(--bordo)}
 .ruler{background:var(--janela-b)}
 
 /* barras de rolagem finas e arredondadas, na cor de cada região */

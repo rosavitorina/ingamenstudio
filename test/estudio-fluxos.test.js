@@ -147,7 +147,7 @@ caso('atalhos (?) e Capturar abrem seus painéis', async ({ page }) => {
   assert.match(await page.textContent('#mbox'), /Atalhos/);
   await page.keyboard.press('Escape');
   await page.click('[data-act="capture"]');
-  assert.match(await page.textContent('#mbox'), /Capturar/);
+  assert.match(await page.textContent('#mbox'), /CAPTURAR/);
 });
 
 /* ---------- casos de borda ---------- */

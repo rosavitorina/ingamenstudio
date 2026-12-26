@@ -1,0 +1,24 @@
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;background:#fff3dc;color:#3a1410;font-family:Georgia,serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:28px 64px;font-size:26px;background:#d8343f;color:#fff}
+#total{font-size:20px}
+main{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;padding:40px 64px}
+h1{font-size:88px;line-height:1}
+p{margin:22px 0 34px;font-size:26px}
+.botoes{display:flex;flex-wrap:wrap;gap:16px}
+button{border:0;border-radius:999px;padding:20px 34px;background:#3a1410;color:#fff3dc;font:700 26px Georgia,serif;cursor:pointer}
+button.foi{background:#d8343f;color:#fff}
+.mesa{position:relative;width:640px;height:640px}
+.tigela{position:absolute;inset:0;border-radius:50%;background:#d8343f;border:14px solid #3a1410}
+.caldo{position:absolute;inset:58px;border-radius:50%;background:#f0a93b;border:10px solid #fff3dc}
+.hashi{position:absolute;right:-26px;top:-20px;width:18px;height:520px;border-radius:9px;background:#8a4b2a;transform:rotate(24deg)}
+.hashi.dois{right:-70px;top:10px}
+.fio{position:absolute;height:16px;border-radius:8px;background:#ffe3a1}
+.ing{position:absolute;animation:cai .5s cubic-bezier(.3,1.6,.6,1) both}
+.ovo{width:150px;height:180px;border-radius:50%;background:#fffaf0}
+.ovo i{position:absolute;left:35px;top:50px;width:80px;height:80px;border-radius:50%;background:#f57c1f}
+.naruto{width:140px;height:140px;border-radius:50%;background:#fff;border:8px solid #f3d3d8}
+.naruto i{position:absolute;left:30px;top:30px;width:64px;height:64px;border-radius:50%;border:12px solid #ee7aa0}
+.nori{width:120px;height:190px;border-radius:8px;background:#1f3a2b}
+.cebolinha{width:44px;height:44px;border-radius:50%;border:11px solid #5b9b3a}
+@keyframes cai{from{opacity:0;transform:translateY(-260px) rotate(-20deg)}to{opacity:1;transform:none}}

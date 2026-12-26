@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Ingamen Studio · navegar e capturar</title>
+<!-- Palco 1920×1080 do vídeo "Navegar e capturar". Só o cenário e o Hanko: o que acontece em cada instante está em navegar.mjs. -->
+<style>
+@font-face{font-family:Mincho;src:url("../marca/fontes/mincho-500.woff2") format("woff2");font-weight:500}
+@font-face{font-family:Mincho;src:url("../marca/fontes/mincho-800.woff2") format("woff2");font-weight:800}
+@font-face{font-family:Dela;src:url("../marca/fontes/dela-400.woff2") format("woff2");font-weight:400}
+@font-face{font-family:Maquina;src:url("../marca/fontes/courier-prime-bold.woff2") format("woff2");font-weight:700}
+:root{--plum:#14040a;--sakura:#f7c6d3;--rosa:#ee7aa0;--hanko:#d8343f;--creme:#fffaf6}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--plum)}
+#palco{position:relative;width:1920px;height:1080px;overflow:hidden;color:var(--creme);font-family:Mincho,Georgia,serif;
+  background:radial-gradient(75% 70% at 55% 45%,#3e0d1b 0%,#22070f 55%,#0e0307 100%)}
+#poas{position:absolute;inset:-60px;opacity:.9;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='%23f7c6d3' fill-opacity='.06' transform='translate(30 30)'%3E%3Cpath id='p' d='M0-2C-4-8-3-13 0-15 3-13 4-8 0-2Z'/%3E%3Cuse href='%23p' transform='rotate(72)'/%3E%3Cuse href='%23p' transform='rotate(144)'/%3E%3Cuse href='%23p' transform='rotate(216)'/%3E%3Cuse href='%23p' transform='rotate(288)'/%3E%3C/g%3E%3C/svg%3E")}
+#grao{position:absolute;inset:0;pointer-events:none;opacity:.09;mix-blend-mode:overlay;z-index:40;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E")}
+#titulo{position:absolute;left:0;right:0;top:330px;text-align:center;font:800 128px/1.08 Mincho,serif;letter-spacing:-.01em}
+#titulo span{display:inline-block}
+#titulo .c{font:400 1.05em Dela,sans-serif;color:var(--rosa)}
+#fim{position:absolute;left:0;right:0;top:700px;text-align:center;font:700 44px Maquina,monospace;color:var(--sakura)}
+#faixa{position:absolute;left:0;right:0;top:34px;text-align:center;font:800 60px/1.1 Mincho,serif;z-index:20;white-space:nowrap}
+#faixa b{font:400 .95em Dela,sans-serif;color:var(--rosa)}
+.jan{position:absolute;left:220px;top:136px;width:1480px;height:900px;border-radius:20px;overflow:hidden;background:#1b1719;box-shadow:0 50px 100px #000c,0 0 0 2px #f7c6d34d;transform-origin:50% 50%}
+.jan iframe{position:absolute;left:0;border:0;width:1480px}
+#jSite iframe{top:112px;height:788px}
+#jEst iframe,#jGit iframe{top:0;height:900px}
+.barra{position:absolute;left:0;right:0;height:56px;display:flex;align-items:center;gap:14px;padding:0 22px;font:500 24px system-ui,sans-serif}
+.barra.url{top:0;background:#2b2528}
+.barra.fav{top:56px;background:#fffaf6;color:#1a1216}
+.barra i{width:16px;height:16px;border-radius:50%;background:#6d5f64}
+.barra .campo{flex:1;margin-left:14px;background:#171315;border-radius:999px;padding:7px 24px;color:#f3dfe4}
+#fav{display:inline-flex;align-items:center;gap:10px;padding:6px 16px;border-radius:9px;font-weight:800;letter-spacing:.05em}
+#fav.on{background:#f7c6d3}
+#fav svg{width:26px;height:26px}
+#carimbo{position:absolute;z-index:26;left:0;top:0;padding:18px 44px;border:12px solid var(--hanko);border-radius:26px;color:var(--hanko);background:#fffaf6ee;font:400 104px/1.1 Dela,sans-serif;white-space:nowrap}
+#clarao{position:absolute;inset:0;background:#fff;opacity:0;z-index:25;pointer-events:none}
+#hanko{position:absolute;left:0;top:0;width:190px;height:238px;z-index:30;filter:drop-shadow(0 18px 18px #0008)}
+#hanko svg{width:100%;height:100%;overflow:visible}
+</style>
+</head>
+<body>
+<div id="palco">
+  <div id="poas"></div>
+  <div id="titulo"><span>Navegue.</span> <span>Parou?</span><br><span class="c">Capture.</span></div>
+  <div id="fim">ingamenstudio.com.br</div>
+  <div id="faixa"></div>
+  <div class="jan" id="jSite">
+    <div class="barra url"><i></i><i></i><i></i><span class="campo">morgantattoo.com.br</span></div>
+    <div class="barra fav"><span id="fav"><svg viewBox="2 1 44 44"><path d="M5 15H20M5 37H39M11 9V43M33 29V43" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/><g transform="translate(33 15)" fill="currentColor" id="flor"></g></svg>CAPTURAR</span></div>
+  </div>
+  <div class="jan" id="jEst"></div>
+  <div class="jan" id="jGit"></div>
+  <div id="clarao"></div>
+  <div id="carimbo">capturado!</div>
+  <div id="hanko">
+    <svg viewBox="-20 -24 160 200" aria-hidden="true">
+      <g id="hk">
+        <ellipse cx="60" cy="168" rx="46" ry="7" fill="#000" opacity=".35" id="hk-sombra"/>
+        <rect x="32" y="146" width="20" height="16" rx="6" fill="#8f1622"/><rect x="68" y="146" width="20" height="16" rx="6" fill="#8f1622"/>
+        <g id="hk-braco-e"><path d="M14 92 Q-6 104 -2 124" fill="none" stroke="#b0232f" stroke-width="11" stroke-linecap="round"/></g>
+        <g id="hk-braco-d"><path d="M106 92 Q126 104 122 124" fill="none" stroke="#b0232f" stroke-width="11" stroke-linecap="round"/></g>
+        <rect x="8" y="22" width="104" height="128" rx="22" fill="#8f1622"/>
+        <rect x="8" y="16" width="104" height="128" rx="22" fill="#d8343f" id="hk-corpo"/>
+        <rect x="18" y="26" width="84" height="108" rx="14" fill="none" stroke="#fffaf6" stroke-opacity=".55" stroke-width="3"/>
+        <g transform="translate(98 22)" id="hk-flor">
+          <path d="M0-2 L-4.4-10 0-18 4.4-10Z" fill="#f7c6d3"/><path d="M0-2 L-4.4-10 0-18 4.4-10Z" fill="#fffaf6" transform="rotate(60)"/>
+          <path d="M0-2 L-4.4-10 0-18 4.4-10Z" fill="#f7c6d3" transform="rotate(120)"/><path d="M0-2 L-4.4-10 0-18 4.4-10Z" fill="#fffaf6" transform="rotate(180)"/>
+          <path d="M0-2 L-4.4-10 0-18 4.4-10Z" fill="#f7c6d3" transform="rotate(240)"/><path d="M0-2 L-4.4-10 0-18 4.4-10Z" fill="#fffaf6" transform="rotate(300)"/>
+        </g>
+        <ellipse cx="32" cy="92" rx="10" ry="6" fill="#f7c6d3" opacity=".75"/><ellipse cx="88" cy="92" rx="10" ry="6" fill="#f7c6d3" opacity=".75"/>
+        <g id="hk-olhos">
+          <g class="hk-olho"><ellipse cx="42" cy="74" rx="8" ry="10.5" fill="#1a060b"/><circle cx="45" cy="70" r="3" fill="#fff"/></g>
+          <g class="hk-olho"><ellipse cx="78" cy="74" rx="8" ry="10.5" fill="#1a060b"/><circle cx="81" cy="70" r="3" fill="#fff"/></g>
+        </g>
+        <path id="hk-sorri" d="M50 96 Q60 106 70 96" fill="none" stroke="#1a060b" stroke-width="4" stroke-linecap="round"/>
+        <ellipse id="hk-o" cx="60" cy="100" rx="7" ry="8" fill="#1a060b" opacity="0"/>
+      </g>
+    </svg>
+  </div>
+  <div id="grao"></div>
+</div>
+<script>
+document.getElementById('flor').innerHTML = [0,1,2,3,4,5].map(i => `<path transform="rotate(${i * 60})" d="M0-2 L-2.9-6.6 0-12 2.9-6.6Z"/>`).join('');
+// aplica de uma vez tudo o que o roteiro calculou para o quadro: { seletor: { estilo: valor, attr: {...}, html } }
+window.aplicar = q => { for (const [s, v] of Object.entries(q)) for (const e of document.querySelectorAll(s)) for (const [k, x] of Object.entries(v)) {
+  if (k === 'html') { if (e.__h !== x) { e.innerHTML = x; e.__h = x; } } else if (k === 'classe') e.className = x; else if (k === 'transf') e.setAttribute('transform', x); else e.style[k] = x;
+} };
+</script>
+</body>
+</html>

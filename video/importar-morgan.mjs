@@ -65,7 +65,7 @@ async function landing(t) {
 }
 
 await renderizar({
-  segundos: F.fim, saida: path.join(raiz, 'video/importar-morgan.mp4'), amostras: quadros,
+  segundos: F.fim, saida: path.join(raiz, 'video/prontos/importar-morgan.mp4'), amostras: quadros,
   desenhar: async t => {
     if (t < F.site) return montar(t);
     if (t < F.landing) {
