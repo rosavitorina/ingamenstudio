@@ -1,4 +1,5 @@
-// Gera os prints da página de apresentação: node docs/gerar-prints.mjs
+// Gera os prints do README e da página de comparação: node docs/gerar-prints.mjs
+// (os das peças da landing saem junto com os vídeos: video/README.md)
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -17,7 +18,7 @@ await page.evaluate(() => { project.screens.push(tplLanding()); go(project.scree
 await page.click('[data-act="zfit"]'); await page.waitForTimeout(500);
 await page.screenshot({ path: path.join(saida, 'estudio.png') });
 
-// segundo print: réguas + guias, grupo selecionado, malha e painel de animação
+// a tela que aparece atrás da janela Importar: réguas + guias, grupo selecionado e malha
 await page.check('#rulOn');
 await page.evaluate(() => {
   const S = scr(); S.guides = [{ o: 'v', pos: 90 }, { o: 'h', pos: 340 }];
@@ -28,9 +29,8 @@ await page.evaluate(() => {
   commit(); render();
 });
 await page.waitForTimeout(300);
-await page.screenshot({ path: path.join(saida, 'estudio-recursos.png') });
 
-// terceiro print: a janela Importar, com as três formas
+// segundo print: a janela Importar
 await page.click('[data-act="open"]'); await page.waitForTimeout(400);
 await page.screenshot({ path: path.join(saida, 'importar.png') });
 

@@ -188,8 +188,8 @@ code{font-family:var(--mono);font-size:.9em}
 
 /* ===== peças de mahjong ===== */
 .mesa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;width:100%;max-width:500px;list-style:none;margin:0;padding:0}
-.mesa li:nth-child(1) .peca{transform:rotate(-5deg) translateY(8px)}.mesa li:nth-child(2) .peca{transform:rotate(2deg)}
-.mesa li:nth-child(3) .peca{transform:rotate(-2deg) translateY(14px)}.mesa li:nth-child(4) .peca{transform:rotate(4deg) translateY(4px)}
+.mesa li:nth-child(4n+1) .peca{transform:rotate(-4deg) translateY(4px)}.mesa li:nth-child(4n+2) .peca{transform:rotate(2deg)}
+.mesa li:nth-child(4n+3) .peca{transform:rotate(-2deg) translateY(6px)}.mesa li:nth-child(4n) .peca{transform:rotate(3deg) translateY(2px)}
 .peca{position:relative;overflow:hidden;width:100%;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;aspect-ratio:3/4;padding:12px 6px;
   border-radius:12px;text-decoration:none;color:var(--tinta);background:linear-gradient(180deg,var(--marfim),var(--marfim2));
   border:1px solid #fff;border-bottom:7px solid var(--sakura);box-shadow:0 8px 0 var(--bordo-escuro),0 20px 30px #0008;
@@ -197,7 +197,7 @@ code{font-family:var(--mono);font-size:.9em}
 .peca::before{content:"";position:absolute;inset:6px;border:1px solid #741b2f22;border-radius:7px;pointer-events:none}
 .peca .num{position:absolute;top:9px;left:11px;font:700 .6875rem/1 var(--mono);color:var(--tinta2)}
 .peca .kj{font:400 clamp(2rem,3.4vw,3rem)/1 var(--bloco);color:var(--bordo)}
-.mesa li:nth-child(even) .peca .kj{color:var(--hanko)}
+.mesa li:nth-child(8n+2) .peca .kj,.mesa li:nth-child(8n+4) .peca .kj,.mesa li:nth-child(8n+5) .peca .kj,.mesa li:nth-child(8n+7) .peca .kj{color:var(--hanko)}   /* xadrez nas duas fileiras */
 .peca strong{font:700 .6875rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase}
 .mesa li .peca:hover,.mesa li .peca:focus-visible{border-color:var(--sakura-forte);transform:translateY(-10px) rotate(0);box-shadow:0 14px 0 var(--bordo-escuro),0 26px 34px #0008}
 
@@ -237,30 +237,29 @@ code{font-family:var(--mono);font-size:.9em}
 /* o vídeo da peça fica por cima do print e só aparece quando já está tocando (até lá, e sem JS ou com menos movimento, vale o print) */
 .janela video{position:absolute;left:0;bottom:0;width:100%;aspect-ratio:16/9;object-fit:cover;opacity:0;transition:opacity .3s;pointer-events:none}
 .janela video.tocando{opacity:1}
+/* tocar e pausar: parado (por exemplo, com "menos movimento") o botão fica no meio; tocando, pequeno no canto */
+.toca{position:absolute;right:10px;bottom:10px;z-index:1;width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--sakura);border-radius:50%;background:#14040ad9;color:var(--sakura-claro);cursor:pointer}
+.toca[hidden]{display:none}
+.toca::before{content:"";width:14px;height:16px;background:linear-gradient(90deg,currentColor 5px,transparent 5px 9px,currentColor 9px)}
+.toca.parado{right:50%;bottom:calc(50% - 16px);margin:0 -36px -36px 0;width:72px;height:72px;background:var(--hanko-tinta)}
+.toca.parado::before{width:22px;height:26px;margin-left:6px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
+.toca:hover{background:var(--bordo)}
 /* computador: o recurso aberto fica ao lado das peças (print à esquerda, texto embaixo delas) e sempre há uma peça aberta */
 .mesa-faixa.abas .miolo{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);grid-template-rows:auto 1fr;grid-template-areas:"janela mesa" "janela texto";column-gap:64px;row-gap:40px}
 .mesa-faixa.abas .mesa-topo{grid-area:mesa;flex-direction:column;align-items:stretch;gap:26px}
+.mesa-faixa .mesa{row-gap:30px}
 .mesa-faixa.abas .mesa{max-width:none}
+.mesa-faixa.abas .peca{aspect-ratio:5/6}
 .mesa-faixa.abas .gaveta,.mesa-faixa.abas .painel:not([hidden]),.mesa-faixa.abas .painel .corpo{display:contents}
-.mesa-faixa.abas .painel .texto{grid-area:texto;min-height:20.5rem}   /* cabe o texto mais longo (Textos) também com as fontes de reserva do Mac e do Linux, que são mais largas: a faixa não muda de altura ao trocar de peça */
-.mesa-faixa.abas .formas{font-size:.875rem;line-height:1.35;gap:.2rem;margin-bottom:.4rem;max-width:none}
+.mesa-faixa.abas .painel .texto{grid-area:texto;min-height:19rem}   /* cabe o texto mais longo (GitHub) também com as fontes de reserva do Mac e do Linux, que são mais largas: a faixa não muda de altura ao trocar de peça */
 .mesa-faixa.abas .painel p.nota{font-size:.8125rem}
 .mesa-faixa.abas .painel .janela{grid-area:janela;align-self:center}
 .mesa-faixa.abas .painel .kanji{display:none}
 .mesa-faixa.abas .painel h2{margin:14px 0 16px;font-size:clamp(2rem,3.2vw,3rem)}
-.formas{margin:0 0 .75rem;padding:0;list-style:none;display:grid;gap:.4rem;max-width:46ch;color:#ead3da;font-size:1rem}
-.formas b{color:var(--sakura-claro)}
-.painel p.nota{font-size:.875rem;color:#c9a3b0}
+.painel p.nota{margin-top:12px;font-size:.875rem;color:#c9a3b0}
 
 /* ===== comparação ===== */
-#navegar{background:var(--preto);color:#fff;padding:96px 0 104px}
-#navegar .miolo{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:64px;align-items:center}
-#navegar h2{margin:0 0 24px;font:800 clamp(2.25rem,4.4vw,3.75rem)/1.02 var(--serifa);letter-spacing:-.03em}
-#navegar h2 em{display:block;font:400 1.02em/1.1 var(--bloco);color:var(--sakura-forte)}
-#navegar ol{margin:24px 0;padding-left:1.4em;display:grid;gap:12px}
-#navegar .nota{color:#f3dfe4}
-@media (max-width:980px){#navegar{padding:64px 0 72px}#navegar .miolo{grid-template-columns:minmax(0,1fr);gap:36px}}
-#comparar{background:var(--marfim);color:var(--preto);padding:96px 0 104px}   /* papel e tinta: respiro claro entre as faixas escuras */
+@media (max-width:980px){#comparar{background:var(--marfim);color:var(--preto);padding:96px 0 104px}   /* papel e tinta: respiro claro entre as faixas escuras */
 #comparar h2{margin:0 0 28px;font:800 clamp(2.25rem,4.4vw,3.75rem)/1 var(--serifa);letter-spacing:-.03em}
 #comparar h2 em{font:400 .82em/1 var(--bloco);font-style:normal;color:var(--hanko-tinta)}
 #comparar table{width:100%;border-collapse:collapse;font:500 1rem/1.45 var(--fonte)}
@@ -323,7 +322,7 @@ footer .assinatura{display:block;margin:24px 0 -.2em;font:700 22vw/.8 var(--nome
   .telinha{width:176px;height:314px}
   .tl-titulo{top:134px}.tl-campos{top:174px}.tl-botao{top:244px}.tl-sel{top:240px}
   .mesa,.mesa-faixa .mesa{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;max-width:300px}
-  .peca{aspect-ratio:4/5}
+  .peca{aspect-ratio:1}   /* quatro fileiras: mais baixas, para a mesa caber na tela */
   .rodape-capa{flex-direction:column;gap:4px}
   .acoes .botoes .btn{font-size:1rem}.acoes .botoes{margin-top:20px}
   .lemas{transform:scale(.84)}
@@ -426,91 +425,135 @@ footer .assinatura{display:block;margin:24px 0 -.2em;font:700 22vw/.8 var(--nome
       <div class="mesa-topo">
         <p class="dica mono" hidden><span class="d-mouse">Clique em uma peça para abrir</span><span class="d-toque">Toque ou segure uma peça</span></p>
         <ul class="mesa" aria-label="Recursos do Ingamen Studio">
-        <li><button class="peca" type="button" aria-expanded="false" aria-controls="painel-importar"><span class="tinta" aria-hidden="true"></span><span class="num" aria-hidden="true">1</span><span class="kj" aria-hidden="true">一</span><strong>Importar</strong></button></li>
-        <li><button class="peca" type="button" aria-expanded="false" aria-controls="painel-estudio"><span class="tinta" aria-hidden="true"></span><span class="num" aria-hidden="true">2</span><span class="kj" aria-hidden="true">二</span><strong>Studio</strong></button></li>
-        <li><button class="peca" type="button" aria-expanded="false" aria-controls="painel-reguas"><span class="tinta" aria-hidden="true"></span><span class="num" aria-hidden="true">3</span><span class="kj" aria-hidden="true">三</span><strong>Precisão</strong></button></li>
-        <li><button class="peca" type="button" aria-expanded="false" aria-controls="painel-textos"><span class="tinta" aria-hidden="true"></span><span class="num" aria-hidden="true">4</span><span class="kj" aria-hidden="true">四</span><strong>Textos</strong></button></li>
+        <li><button class="peca" type="button" aria-expanded="false" aria-controls="painel-link"><span class="tinta" aria-hidden="true"></span><span class="num" aria-hidden="true">1</span><span class="kj" aria-hidden="true">一</span><strong>Link</strong></button></li>
+        <li><button class="peca" type="button" aria-expanded="false" aria-controls="painel-capturar"><span class="tinta" aria-hidden="true"></span><span class="num" aria-hidden="true">2</span><span class="kj" aria-hidden="true">二</span><strong>Capturar</strong></button></li>
+        <li><button class="peca" type="button" aria-expanded="false" aria-controls="painel-github"><span class="tinta" aria-hidden="true"></span><span class="num" aria-hidden="true">3</span><span class="kj" aria-hidden="true">三</span><strong>GitHub</strong></button></li>
+        <li><button class="peca" type="button" aria-expanded="false" aria-controls="painel-editar"><span class="tinta" aria-hidden="true"></span><span class="num" aria-hidden="true">4</span><span class="kj" aria-hidden="true">四</span><strong>Editar</strong></button></li>
+        <li><button class="peca" type="button" aria-expanded="false" aria-controls="painel-textos"><span class="tinta" aria-hidden="true"></span><span class="num" aria-hidden="true">5</span><span class="kj" aria-hidden="true">五</span><strong>Textos</strong></button></li>
+        <li><button class="peca" type="button" aria-expanded="false" aria-controls="painel-comparar"><span class="tinta" aria-hidden="true"></span><span class="num" aria-hidden="true">6</span><span class="kj" aria-hidden="true">六</span><strong>Comparar</strong></button></li>
+        <li><button class="peca" type="button" aria-expanded="false" aria-controls="painel-imprimir"><span class="tinta" aria-hidden="true"></span><span class="num" aria-hidden="true">7</span><span class="kj" aria-hidden="true">七</span><strong>Imprimir</strong></button></li>
+        <li><button class="peca" type="button" aria-expanded="false" aria-controls="painel-exportar"><span class="tinta" aria-hidden="true"></span><span class="num" aria-hidden="true">8</span><span class="kj" aria-hidden="true">八</span><strong>Exportar</strong></button></li>
         </ul>
       </div>
       <div class="gaveta">
-      <section class="painel" id="painel-importar" aria-labelledby="t-importar">
+      <section class="painel" id="painel-link" aria-labelledby="t-link">
         <div class="kanji" aria-hidden="true">入</div>
         <div class="corpo">
       <div class="texto">
-        <span class="rotulo mono">01 · Importar</span>
-        <h2 id="t-importar">Qualquer site <em>vira tela.</em></h2>
-        <ul class="formas">
-          <li><b>Do computador:</b> um projeto <code>.json</code> ou uma captura.</li>
-          <li><b>Do GitHub:</b> as páginas <code>.html</code> viram telas. No computador, dá para usar o projeto e capturar cada estado.</li>
-          <li><b>Por link:</b> a página publicada, inclusive sites montados com JavaScript. Até 10 por dia.</li>
-        </ul>
-        <p class="nota">Também pela linha de comando: <code>node cli/importella.js</code></p>
+        <span class="rotulo mono">01 · Link</span>
+        <h2 id="t-link">Cole um link, <em>vira tela.</em></h2>
+        <p>A página publicada chega pronta para editar, com textos, cores e imagens. Serve também para sites montados com JavaScript.</p>
+        <p class="nota">Até 10 páginas por dia, sem conta.</p>
       </div>
       <div class="janela"><div class="tb" aria-hidden="true"><i></i><i></i><i></i></div>
-        <img src="docs/prints/importar.png" alt="A janela Importar do Studio com as quatro formas: do computador, do GitHub, por link e navegar e capturar" width="1600" height="900" loading="lazy">
-        <video src="video/prontos/importar.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></div>
+        <img src="docs/prints/link.jpg" alt="O topo de um site importado por link, com o título já em outra cor" width="1280" height="720" loading="lazy">
+        <video src="video/prontos/link.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+        <button class="toca" type="button" aria-label="Tocar o vídeo: Link" hidden></button></div>
         </div>
       </section>
-      <section class="painel" id="painel-estudio" aria-labelledby="t-estudio">
+      <section class="painel" id="painel-capturar" aria-labelledby="t-capturar">
+        <div class="kanji" aria-hidden="true">捕</div>
+        <div class="corpo">
+      <div class="texto">
+        <span class="rotulo mono">02 · Capturar</span>
+        <h2 id="t-capturar">Parou? <em>Capture.</em></h2>
+        <p>Abra um menu, troque de aba, encha o carrinho. O favorito <b>CAPTURAR</b> leva a tela para o Studio do jeito que ela estiver.</p>
+        <p class="nota">No computador. Alguns sites bloqueiam favoritos que rodam código.</p>
+      </div>
+      <div class="janela"><div class="tb" aria-hidden="true"><i></i><i></i><i></i></div>
+        <img src="docs/prints/capturar.jpg" alt="Um site aberto no navegador, com o carimbo “capturado!” por cima" width="1280" height="720" loading="lazy">
+        <video src="video/prontos/capturar.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+        <button class="toca" type="button" aria-label="Tocar o vídeo: Capturar" hidden></button></div>
+        </div>
+      </section>
+      <section class="painel" id="painel-github" aria-labelledby="t-github">
+        <div class="kanji" aria-hidden="true">庫</div>
+        <div class="corpo">
+      <div class="texto">
+        <span class="rotulo mono">03 · GitHub</span>
+        <h2 id="t-github">Seu projeto <em>abre aqui.</em></h2>
+        <p>Escolha o repositório, use o projeto dentro do Studio e capture cada estado como uma tela.</p>
+        <p class="nota">No computador, com projetos em HTML, CSS e JavaScript puros. React ou Vue? Use a peça Link com o site publicado.</p>
+      </div>
+      <div class="janela"><div class="tb" aria-hidden="true"><i></i><i></i><i></i></div>
+        <img src="docs/prints/github.jpg" alt="Um projeto do GitHub funcionando dentro do Studio, com uma tigela de ramen montada" width="1280" height="720" loading="lazy">
+        <video src="video/prontos/github.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+        <button class="toca" type="button" aria-label="Tocar o vídeo: GitHub" hidden></button></div>
+        </div>
+      </section>
+      <section class="painel" id="painel-editar" aria-labelledby="t-editar">
         <div class="kanji" aria-hidden="true">画</div>
         <div class="corpo">
       <div class="texto">
-        <span class="rotulo mono">02 · Studio</span>
-        <h2 id="t-estudio">Arraste, ajuste <em>e exporte.</em></h2>
-        <p>Componentes, formas, gradientes, sombras, camadas e várias telas. Os links entre as páginas importadas viram vínculos: na prévia, clique e passe de uma tela para a outra. O HTML exportado sai limpo.</p>
+        <span class="rotulo mono">04 · Editar</span>
+        <h2 id="t-editar">Mexa <em>em tudo.</em></h2>
+        <p>Arraste com guias que alinham, troque a fonte, pinte com gradiente de malha. Tem formas, ícones, sombras, camadas e várias telas.</p>
       </div>
       <div class="janela"><div class="tb" aria-hidden="true"><i></i><i></i><i></i></div>
-        <img src="docs/prints/estudio.png" alt="O Studio com os componentes à esquerda, uma landing no centro e as propriedades da tela à direita" width="1600" height="900" loading="lazy">
-        <video src="video/prontos/estudio.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></div>
-        </div>
-      </section>
-      <section class="painel" id="painel-reguas" aria-labelledby="t-reguas">
-        <div class="kanji" aria-hidden="true">寸</div>
-        <div class="corpo">
-      <div class="texto">
-        <span class="rotulo mono">03 · Precisão</span>
-        <h2 id="t-reguas">Réguas, grupos <em>e malha.</em></h2>
-        <p>Agrupe elementos, puxe guias das réguas e pinte com gradiente de malha. Na prévia, compare com o original lado a lado: o zoom e a rolagem andam juntos.</p>
-      </div>
-      <div class="janela"><div class="tb" aria-hidden="true"><i></i><i></i><i></i></div>
-        <img src="docs/prints/estudio-recursos.png" alt="O Studio com as réguas ligadas, duas guias e uma forma selecionada com o tamanho à mostra" width="1600" height="900" loading="lazy">
-        <video src="video/prontos/reguas.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></div>
+        <img src="docs/prints/editar.jpg" alt="O Studio com a página de uma casa de chá, colorida com gradiente de malha" width="1280" height="720" loading="lazy">
+        <video src="video/prontos/editar.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+        <button class="toca" type="button" aria-label="Tocar o vídeo: Editar" hidden></button></div>
         </div>
       </section>
       <section class="painel" id="painel-textos" aria-labelledby="t-textos">
         <div class="kanji" aria-hidden="true">文</div>
         <div class="corpo">
       <div class="texto">
-        <span class="rotulo mono">04 · Modo Textos</span>
-        <h2 id="t-textos">As frases de um site, <em>reescritas.</em></h2>
-        <p>Importe só os textos, reescreva em português e inglês lado a lado com o original, revise e aplique numa cópia do código.</p>
+        <span class="rotulo mono">05 · Textos</span>
+        <h2 id="t-textos">Todas as frases <em>numa lista.</em></h2>
+        <p>Reescreva ao lado da original, em português e inglês, marque o que já revisou e aplique tudo de volta com um clique.</p>
       </div>
       <div class="janela"><div class="tb" aria-hidden="true"><i></i><i></i><i></i></div>
-        <img src="docs/prints/textos.png" alt="O modo Textos com o texto original e a nova versão lado a lado" width="1600" height="900" loading="lazy">
-        <video src="video/prontos/textos.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></div>
+        <img src="docs/prints/textos.jpg" alt="O modo Textos, com a frase nova sendo escrita ao lado da original" width="1280" height="720" loading="lazy">
+        <video src="video/prontos/textos.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+        <button class="toca" type="button" aria-label="Tocar o vídeo: Textos" hidden></button></div>
+        </div>
+      </section>
+      <section class="painel" id="painel-comparar" aria-labelledby="t-comparar">
+        <div class="kanji" aria-hidden="true">比</div>
+        <div class="corpo">
+      <div class="texto">
+        <span class="rotulo mono">06 · Comparar</span>
+        <h2 id="t-comparar">Antes e depois, <em>lado a lado.</em></h2>
+        <p>O Studio guarda a página como ela chegou. Compare com a sua versão: o zoom e a rolagem andam juntos.</p>
+      </div>
+      <div class="janela"><div class="tb" aria-hidden="true"><i></i><i></i><i></i></div>
+        <img src="docs/prints/comparar.jpg" alt="A versão editada de um site ao lado da original" width="1280" height="720" loading="lazy">
+        <video src="video/prontos/comparar.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+        <button class="toca" type="button" aria-label="Tocar o vídeo: Comparar" hidden></button></div>
+        </div>
+      </section>
+      <section class="painel" id="painel-imprimir" aria-labelledby="t-imprimir">
+        <div class="kanji" aria-hidden="true">寸</div>
+        <div class="corpo">
+      <div class="texto">
+        <span class="rotulo mono">07 · Imprimir</span>
+        <h2 id="t-imprimir">Do tamanho <em>da régua.</em></h2>
+        <p>Meça em centímetros ou polegadas e baixe um PNG em 300 dpi. Impresso em 100%, sai na medida certa: bom para decalque de tatuagem.</p>
+      </div>
+      <div class="janela"><div class="tb" aria-hidden="true"><i></i><i></i><i></i></div>
+        <img src="docs/prints/imprimir.jpg" alt="Uma flor impressa em 10 por 15 centímetros, medida com réguas" width="1280" height="720" loading="lazy">
+        <video src="video/prontos/imprimir.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+        <button class="toca" type="button" aria-label="Tocar o vídeo: Imprimir" hidden></button></div>
+        </div>
+      </section>
+      <section class="painel" id="painel-exportar" aria-labelledby="t-exportar">
+        <div class="kanji" aria-hidden="true">出</div>
+        <div class="corpo">
+      <div class="texto">
+        <span class="rotulo mono">08 · Exportar</span>
+        <h2 id="t-exportar">Leve o HTML <em>com você.</em></h2>
+        <p>Um arquivo só, limpo, que abre em qualquer navegador. Os botões ligados a outras telas já funcionam.</p>
+      </div>
+      <div class="janela"><div class="tb" aria-hidden="true"><i></i><i></i><i></i></div>
+        <img src="docs/prints/exportar.jpg" alt="A página exportada aberta no navegador como index.html" width="1280" height="720" loading="lazy">
+        <video src="video/prontos/exportar.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+        <button class="toca" type="button" aria-label="Tocar o vídeo: Exportar" hidden></button></div>
         </div>
       </section>
       </div>
     </div>
   </div>
-
-  <section id="navegar" aria-labelledby="t-navegar">
-    <div class="miolo">
-      <div class="texto">
-        <h2 id="t-navegar">Navegue. Parou? <em>Capture.</em></h2>
-        <p>Abra um menu, troque de aba, encha o carrinho. O Studio pega a tela do jeito que ela estiver.</p>
-        <ol>
-          <li>Arraste o botão <b>CAPTURAR</b> do Studio para a barra de favoritos.</li>
-          <li>Navegue no site até a tela que você quer e clique no favorito.</li>
-          <li>Cole no Studio: virou tela editável.</li>
-        </ol>
-        <p class="nota">No computador. Alguns sites bloqueiam favoritos que rodam código. Projeto do GitHub em HTML, CSS e JavaScript abre dentro do próprio Studio.</p>
-      </div>
-      <div class="janela"><div class="tb" aria-hidden="true"><i></i><i></i><i></i></div>
-        <img src="docs/prints/navegar.jpg" alt="O Hanko, carimbo do Ingamen, carimba “capturado!” sobre um site aberto no navegador" width="1280" height="720" loading="lazy">
-        <video src="video/prontos/navegar.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></div>
-    </div>
-  </section>
 
   <section id="comparar" aria-labelledby="t-comparar">
     <div class="miolo">
@@ -580,7 +623,7 @@ footer .assinatura{display:block;margin:24px 0 -.2em;font:700 22vw/.8 var(--nome
 })();
 
 // Gaveta: cada peça abre o seu recurso. No celular e no tablet ele abre logo abaixo da mesa; no computador fica ao lado
-// das peças, e sempre há uma aberta (a primeira, ao carregar). Sem JavaScript, os quatro ficam à vista.
+// das peças, e sempre há uma aberta (a primeira, ao carregar). Sem JavaScript, todos ficam à vista.
 (() => {
   const pecas = [...document.querySelectorAll('.mesa button.peca')];
   const painel = p => document.getElementById(p.getAttribute('aria-controls'));
@@ -588,15 +631,21 @@ footer .assinatura{display:block;margin:24px 0 -.2em;font:700 22vw/.8 var(--nome
   let aberta = null;
   const faixa = document.querySelector('.mesa-faixa'), largo = matchMedia('(min-width:981px)');
   const abas = () => faixa.classList.contains('abas');
-  // Vídeos: toca só o da gaveta aberta (e o do Navegar e capturar) e só enquanto está à vista (o arquivo só baixa quando toca pela primeira vez).
+  // Vídeos: toca só o da gaveta aberta e só enquanto está à vista (o arquivo só baixa quando toca pela primeira vez).
+  // Com "menos movimento" nada toca sozinho, mas o botão de tocar vale para todo mundo; pausar também fica valendo.
   const videos = [...document.querySelectorAll('.janela video')], vistos = new Set();
+  let querVer = !calmo;
+  const botao = v => v.parentElement.querySelector('.toca');
   const tocarVideos = () => videos.forEach(v => {
-    if (!calmo && !v.closest('.painel')?.hidden && vistos.has(v)) v.play().catch(() => {}); else v.pause();
+    if (querVer && !v.closest('.painel').hidden && vistos.has(v)) v.play().catch(() => {}); else v.pause();
   });
+  const rotular = () => videos.forEach(v => { const b = botao(v); b.hidden = false; b.classList.toggle('parado', !querVer);
+    b.setAttribute('aria-label', b.getAttribute('aria-label').replace(/^\S+/, querVer ? 'Pausar' : 'Tocar')); });
   videos.forEach(v => {
     v.addEventListener('playing', () => v.classList.add('tocando'));
-    v.addEventListener('pause', () => v.classList.remove('tocando'));
+    botao(v).addEventListener('click', () => { querVer = !querVer; vistos.add(v); rotular(); tocarVideos(); });
   });
+  rotular();
   if ('IntersectionObserver' in window) {
     const olho = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? vistos.add(e.target) : vistos.delete(e.target)); tocarVideos(); }, { threshold: .25 });
     videos.forEach(v => olho.observe(v));
