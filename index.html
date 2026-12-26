@@ -86,7 +86,7 @@ code{font-family:var(--mono);font-size:.9em}
 .titulo{margin:0;color:var(--sakura-claro)}
 .titulo span{display:block}
 .titulo .grande{font:800 clamp(5rem,12.5vw,11rem)/.84 var(--serifa);letter-spacing:-.035em}
-.titulo .menor{font:italic 500 clamp(1.75rem,3.8vw,3.5rem)/1.1 var(--serifa);color:var(--sakura);margin:.65em 0 -.37em .08em}
+.titulo .menor{white-space:nowrap;font:italic 500 clamp(1.375rem,3.3vw,3rem)/1.1 var(--serifa);color:var(--sakura);margin:.65em 0 -.37em .08em}
 .titulo .rosa{font:400 clamp(2.25rem,7.4vw,6.5rem)/.95 var(--bloco);color:var(--sakura-forte);letter-spacing:-.01em}
 .hanko{position:absolute;top:57px;left:min(47.5vw,541px);width:88px;height:88px;display:grid;place-items:center;
   background:var(--hanko);color:#fff;border-radius:6px;transform:rotate(-8deg);writing-mode:vertical-rl;
@@ -130,8 +130,10 @@ code{font-family:var(--mono);font-size:.9em}
 .btn.pri.studio{position:relative;width:100%;height:90px;min-height:0;padding:.14em 0 0;border:0;border-radius:28px;background:#000;color:#fff;
   font:700 clamp(3.5rem,6.2vw,5.375rem)/.8 var(--nome);letter-spacing:.013em;-webkit-text-stroke:2px var(--sakura-forte);
   box-shadow:0 0 12px 4.5px #e8799a6b,0 0 24px 9px #e8799a6b}
+.btn.pri.studio:hover,.btn.pri.studio:focus-visible{background:var(--hanko-tinta);-webkit-text-stroke-color:transparent}   /* carmim do carimbo com texto branco puro: contraste AA */
 .btn.pri.studio:hover{transform:translateY(-2px);box-shadow:0 0 14px 6px #e8799a99,0 0 32px 14px #e8799a80}
-.acoes .botoes{flex-wrap:nowrap;gap:18px;width:min(361px,100%);margin-top:48px}
+.abre{margin:4px 0 0;text-align:center;color:var(--sakura-claro);font-size:.8125rem;letter-spacing:.06em}
+.acoes .botoes{flex-wrap:nowrap;gap:18px;width:min(361px,100%);margin-top:24px}
 .acoes .botoes .btn{flex:1 1 0;min-width:0;padding:14px 8px;font:700 1.0625rem/1 var(--mono);letter-spacing:.02em;text-transform:uppercase;color:#fff;box-shadow:6px 6px 0 var(--sakura-forte)}
 .acoes .botoes .btn:hover{transform:translate(-2px,-2px)}
 .btn.inst{background:var(--bordo-noite);cursor:pointer}
@@ -188,13 +190,13 @@ code{font-family:var(--mono);font-size:.9em}
 .peca{position:relative;overflow:hidden;width:100%;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;aspect-ratio:3/4;padding:12px 6px;
   border-radius:12px;text-decoration:none;color:var(--tinta);background:linear-gradient(180deg,var(--marfim),var(--marfim2));
   border:1px solid #fff;border-bottom:7px solid var(--sakura);box-shadow:0 8px 0 var(--bordo-escuro),0 20px 30px #0008;
-  transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+  transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s,border-color .25s}
 .peca::before{content:"";position:absolute;inset:6px;border:1px solid #741b2f22;border-radius:7px;pointer-events:none}
 .peca .num{position:absolute;top:9px;left:11px;font:700 .6875rem/1 var(--mono);color:var(--tinta2)}
 .peca .kj{font:400 clamp(2rem,3.4vw,3rem)/1 var(--bloco);color:var(--bordo)}
 .mesa li:nth-child(even) .peca .kj{color:var(--hanko)}
 .peca strong{font:700 .6875rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase}
-.mesa li .peca:hover,.mesa li .peca:focus-visible{transform:translateY(-10px) rotate(0);box-shadow:0 14px 0 var(--bordo-escuro),0 26px 34px #0008}
+.mesa li .peca:hover,.mesa li .peca:focus-visible{border-color:var(--sakura-forte);transform:translateY(-10px) rotate(0);box-shadow:0 14px 0 var(--bordo-escuro),0 26px 34px #0008}
 
 /* segurar: a tinta sobe de baixo como um carimbo; a peça aberta fica vermelha */
 .peca{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
@@ -237,7 +239,7 @@ code{font-family:var(--mono);font-size:.9em}
 .mesa-faixa.abas .mesa-topo{grid-area:mesa;flex-direction:column;align-items:stretch;gap:26px}
 .mesa-faixa.abas .mesa{max-width:none}
 .mesa-faixa.abas .gaveta,.mesa-faixa.abas .painel:not([hidden]),.mesa-faixa.abas .painel .corpo{display:contents}
-.mesa-faixa.abas .painel .texto{grid-area:texto;min-height:18.75rem}   /* cabe o texto mais longo (Textos) também com as fontes de reserva do Mac e do Linux, que são mais largas: a faixa não muda de altura ao trocar de peça */
+.mesa-faixa.abas .painel .texto{grid-area:texto;min-height:20.5rem}   /* cabe o texto mais longo (Textos) também com as fontes de reserva do Mac e do Linux, que são mais largas: a faixa não muda de altura ao trocar de peça */
 .mesa-faixa.abas .formas{font-size:.875rem;line-height:1.35;gap:.2rem;margin-bottom:.4rem;max-width:none}
 .mesa-faixa.abas .painel p.nota{font-size:.8125rem}
 .mesa-faixa.abas .painel .janela{grid-area:janela;align-self:center}
@@ -246,6 +248,18 @@ code{font-family:var(--mono);font-size:.9em}
 .formas{margin:0 0 .75rem;padding:0;list-style:none;display:grid;gap:.4rem;max-width:46ch;color:#ead3da;font-size:1rem}
 .formas b{color:var(--sakura-claro)}
 .painel p.nota{font-size:.875rem;color:#c9a3b0}
+
+/* ===== comparação ===== */
+#comparar{background:var(--marfim);color:var(--preto);padding:96px 0 104px}   /* papel e tinta: respiro claro entre as faixas escuras */
+#comparar h2{margin:0 0 28px;font:800 clamp(2.25rem,4.4vw,3.75rem)/1 var(--serifa);letter-spacing:-.03em}
+#comparar h2 em{font:400 .82em/1 var(--bloco);font-style:normal;color:var(--hanko-tinta)}
+#comparar table{width:100%;border-collapse:collapse;font:500 1rem/1.45 var(--fonte)}
+#comparar th,#comparar td{padding:14px 16px;text-align:left;vertical-align:top;border-bottom:1px solid #741b2f33}
+#comparar thead th{border-bottom:2px solid var(--hanko-tinta)}
+#comparar tbody th{width:24%;color:var(--bordo)}
+#comparar tr>:nth-child(2){background:var(--bordo);color:#fff;font-weight:700}
+#comparar p{margin:18px 0 0;max-width:80ch;color:var(--tinta);font-size:.9375rem}
+#comparar a{color:var(--bordo);text-underline-offset:4px}
 
 /* ===== como foi feito ===== */
 #feito{position:relative;overflow:hidden;background:var(--bordo-noite);background-image:var(--flores);background-size:180px;color:var(--sakura-claro);padding:120px 0}
@@ -306,6 +320,12 @@ footer .assinatura{display:block;margin:24px 0 -.2em;font:700 22vw/.8 var(--nome
   .mesa.pequena{grid-template-columns:repeat(2,minmax(0,1fr))}
   .painel{padding:44px 20px;margin-top:36px}
   .mesa-faixa{padding:40px 0 72px}
+  /* no celular cada linha vira um bloco: o critério em cima e as três ferramentas embaixo */
+  #comparar thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #comparar table,#comparar tbody,#comparar tr,#comparar tbody th,#comparar td{display:block;width:auto}
+  #comparar tbody th{padding:22px 0 8px;border:0}
+  #comparar td{padding:9px 12px;display:grid;grid-template-columns:7.5rem 1fr;gap:10px}
+  #comparar td::before{content:attr(data-nome);font-weight:700}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
@@ -346,10 +366,10 @@ footer .assinatura{display:block;margin:24px 0 -.2em;font:700 22vw/.8 var(--nome
     <div class="heroi">
       <div class="vertical" aria-hidden="true"><span class="kanji">麻雀画面</span><i class="fio"></i><span class="oque">O que é</span></div>
       <div class="chamada">
-        <h1 class="titulo"><span class="grande">Crie</span><span class="menor">no navegador,</span><span class="rosa">sem login.</span></h1>
+        <h1 class="titulo"><span class="grande">Edite</span> <span class="menor">qualquer site no navegador,</span> <span class="rosa">sem login.</span></h1>
         <div class="hanko" aria-hidden="true">画面</div>
         <div class="frase-bloco">
-          <p class="frase"><span><b>O Ingamen Studio é um <em>editor de telas</em> completo.</b></span><span>Roda <em>offline</em> após o 1<sup>o</sup> acesso.</span><span>Importe e edite <em>qualquer site</em>.</span></p>
+          <p class="frase"><span><b>O Ingamen Studio é um <em>editor de telas</em> completo.</b></span><span>Roda <em>offline</em> após o 1<sup>o</sup> acesso.</span><span>Importe por <em>link</em>, do <em>GitHub</em> ou do PC.</span></p>
         </div>
         <div class="lemas">
           <p class="lema l1"><span><span>Exporte</span> <span>CÓDIGO LIMPO</span></span></p>
@@ -376,6 +396,7 @@ footer .assinatura{display:block;margin:24px 0 -.2em;font:700 22vw/.8 var(--nome
             <span class="costura" aria-hidden="true"></span>
             <a class="btn pri studio" href="editor-telas/index.html" aria-label="Abrir o Studio">STUDIO</a>
           </div>
+          <p class="abre mono">Toque e abra: grátis, sem instalar</p>
           <div class="botoes">
             <button class="btn inst" id="atalho" type="button" hidden>Instalar</button>
             <a class="btn sec" href="https://github.com/rosavitorina/ingamenstudio">Ver no GitHub</a>
@@ -409,8 +430,8 @@ footer .assinatura{display:block;margin:24px 0 -.2em;font:700 22vw/.8 var(--nome
         <h2 id="t-importar">Qualquer site <em>vira tela.</em></h2>
         <ul class="formas">
           <li><b>Do computador:</b> um projeto <code>.json</code> ou uma captura.</li>
-          <li><b>Do GitHub:</b> as páginas <code>.html</code> de um repositório viram telas.</li>
-          <li><b>Por link:</b> a página publicada, inclusive sites montados com JavaScript.</li>
+          <li><b>Do GitHub:</b> as páginas <code>.html</code> viram telas. No computador, dá para usar o projeto e capturar cada estado.</li>
+          <li><b>Por link:</b> a página publicada, inclusive sites montados com JavaScript. Até 10 por dia.</li>
         </ul>
         <p class="nota">Também pela linha de comando: <code>node cli/importella.js</code></p>
       </div>
@@ -425,7 +446,7 @@ footer .assinatura{display:block;margin:24px 0 -.2em;font:700 22vw/.8 var(--nome
       <div class="texto">
         <span class="rotulo mono">02 · Studio</span>
         <h2 id="t-estudio">Arraste, ajuste <em>e exporte.</em></h2>
-        <p>Componentes, formas, gradientes, sombras, camadas e várias telas, com desfazer e refazer. O HTML exportado sai limpo e idêntico ao que está no canvas.</p>
+        <p>Componentes, formas, gradientes, sombras, camadas e várias telas. Os links entre as páginas importadas viram vínculos: na prévia, clique e passe de uma tela para a outra. O HTML exportado sai limpo.</p>
       </div>
       <div class="janela"><div class="tb" aria-hidden="true"><i></i><i></i><i></i></div>
         <img src="docs/prints/estudio.png" alt="O Studio com os componentes à esquerda, uma landing no centro e as propriedades da tela à direita" width="1600" height="900" loading="lazy">
@@ -438,7 +459,7 @@ footer .assinatura{display:block;margin:24px 0 -.2em;font:700 22vw/.8 var(--nome
       <div class="texto">
         <span class="rotulo mono">03 · Precisão</span>
         <h2 id="t-reguas">Réguas, grupos <em>e malha.</em></h2>
-        <p>Agrupe elementos, puxe guias das réguas, pinte com gradiente de malha e anime: tudo vai junto para o HTML exportado.</p>
+        <p>Agrupe elementos, puxe guias das réguas e pinte com gradiente de malha. Na prévia, compare com o original lado a lado: o zoom e a rolagem andam juntos.</p>
       </div>
       <div class="janela"><div class="tb" aria-hidden="true"><i></i><i></i><i></i></div>
         <img src="docs/prints/estudio-recursos.png" alt="O Studio com as réguas ligadas, duas guias e uma forma selecionada com o tamanho à mostra" width="1600" height="900" loading="lazy">
@@ -461,6 +482,23 @@ footer .assinatura{display:block;margin:24px 0 -.2em;font:700 22vw/.8 var(--nome
       </div>
     </div>
   </div>
+
+  <section id="comparar" aria-labelledby="t-comparar">
+    <div class="miolo">
+      <h2 id="t-comparar">Ingamen, Figma <em>ou Webflow?</em></h2>
+      <table>
+        <thead><tr><td></td><th scope="col">Ingamen Studio</th><th scope="col">Figma</th><th scope="col">Webflow</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Trazer um site pronto</th><td data-nome="Ingamen">Pelo link, no próprio Studio</td><td data-nome="Figma">Com plugins ou extensões</td><td data-nome="Webflow">Com apps de terceiros</td></tr>
+          <tr><th scope="row">Levar o HTML</th><td data-nome="Ingamen">Sim, grátis</td><td data-nome="Figma">Com plugins ou outras ferramentas</td><td data-nome="Webflow">Nos planos pagos de Workspace</td></tr>
+          <tr><th scope="row">Usar sem internet</th><td data-nome="Ingamen">Sim, depois do primeiro acesso</td><td data-nome="Figma">Só arquivos que já estavam abertos</td><td data-nome="Webflow">Não</td></tr>
+          <tr><th scope="row">Conta</th><td data-nome="Ingamen">Não precisa</td><td data-nome="Figma">Precisa</td><td data-nome="Webflow">Precisa</td></tr>
+          <tr><th scope="row">Editar em equipe, ao vivo</th><td data-nome="Ingamen">Não</td><td data-nome="Figma">Sim</td><td data-nome="Webflow">Sim</td></tr>
+        </tbody>
+      </table>
+      <p>Levantamento de dezembro de 2026; recursos e preços mudam. Figma e Webflow são marcas dos seus donos, sem ligação com o Ingamen Studio. <a href="alternativa-ao-figma/">Quando usar cada um: Ingamen Studio ou Figma</a></p>
+    </div>
+  </section>
 
   <section id="feito">
     <div class="kanji" aria-hidden="true">麻雀</div>

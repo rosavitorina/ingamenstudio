@@ -9,6 +9,16 @@ O Ingamen Studio é um editor de telas online para quem cria sites e interfaces.
 
 Este repositório tem o código do site e duas ferramentas de linha de comando: importar as telas de um site já existente e reescrever só os textos dele.
 
+![O link de um site é colado no Studio e a página vira uma tela editável](.github/importar.gif)
+
+- **Navegar e capturar:** abra um projeto do GitHub dentro do Studio, no computador, use a página e capture cada estado (só HTML, CSS e JavaScript puros).
+- **Vínculos entre telas:** os links das páginas importadas levam à tela certa na prévia.
+- **Antes e depois:** compare a tela editada com a original, lado a lado e com o mesmo zoom.
+
+## Como é por dentro
+
+HTML, CSS e JavaScript puros, sem framework e sem etapa de build: o que está no repositório é o que o navegador roda. O único servidor é um Worker do Cloudflare, usado para importar por link. O projeto do GitHub que você abre roda isolado em outro site, sem acesso ao Studio. Decisões em `docs/DECISOES.md` e limites em `docs/LIMITES.md`.
+
 ![Estúdio](docs/prints/estudio.png)
 
 ## Estúdio (`editor-telas/`)
