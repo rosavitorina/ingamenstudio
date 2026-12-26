@@ -99,13 +99,14 @@ function showHelp(){
     <table>${k.map(([a, b]) => `<tr><td><kbd>${a}</kbd></td><td>${b}</td></tr>`).join('')}</table>`;
   $('#modal').classList.add('on');
 }
-// Importar: escolher de onde vem (computador, GitHub ou link) numa janela só
+// Importar: escolher de onde vem (computador, GitHub, link ou favorito) numa janela só
 function showImportar(){
   $('#mbox').innerHTML = `<div class="mtopo"><b>Importar</b><button data-act="close">Fechar</button></div>
     <div class="escolhas">
       <button class="escolha" data-act="impfile"><b>Do computador</b><span>Um projeto (.json) salvo antes ou uma captura de página</span></button>
       <button class="escolha" data-act="github"><b>Do GitHub</b><span>As páginas .html de um repositório viram telas</span></button>
       <button class="escolha" data-act="capture"><b>Por link</b><span>Cole o endereço de uma página publicada; serve também para sites montados com JavaScript</span></button>
+      <button class="escolha" data-act="navegar"><b>Navegar e capturar</b><span>Abra um site, mexa nele e capture a tela do jeito que estiver (no computador)</span></button>
     </div>`;
   $('#modal').classList.add('on');
 }

@@ -7,3 +7,4 @@ libs/
 docs/superpowers/
 # quadros soltos dos vídeos (video/*.mjs apaga ao terminar)
 *-quadros/
+video/quadros/

@@ -75,6 +75,6 @@ async function quadro(t) {
   return p;
 }
 
-await renderizar({ segundos: FIM, saida: path.join(raiz, 'video/pecas/estudio.mp4'), amostras: quadros, crf: PECA.crf, largura: PECA.largura,
+await renderizar({ segundos: FIM, saida: path.join(raiz, 'video/prontos/estudio.mp4'), amostras: quadros, crf: PECA.crf, largura: PECA.largura,
   desenhar: async t => quadro(t) });
 await browser.close(); await srv.fechar();

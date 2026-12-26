@@ -14,6 +14,6 @@ const browser = await chromium.launch();
 const p = await abrirEstudio(browser, srv.url, captura, PECA);
 const montar = await cenaMontagem(p, T, { zoomAlvo: .5, fonte: 26 });
 
-await renderizar({ segundos: FIM, saida: path.join(raiz, 'video/pecas/importar.mp4'), amostras: quadros, crf: PECA.crf, largura: PECA.largura,
+await renderizar({ segundos: FIM, saida: path.join(raiz, 'video/prontos/importar.mp4'), amostras: quadros, crf: PECA.crf, largura: PECA.largura,
   desenhar: async t => { await montar(t); await veu(p, veuLoop(t, FIM)); return p; } });
 await browser.close(); await srv.fechar();

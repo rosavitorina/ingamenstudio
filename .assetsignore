@@ -22,3 +22,11 @@ CLAUDE.md
 .github
 docs/DECISOES.md
 caixa/
+# roteiros e cenas dos vídeos: só os prontos vão para o ar
+video/*.mjs
+video/*.md
+video/*.html
+video/cenas
+video/cenas-h
+video/exemplo-ramen
+video/pecas

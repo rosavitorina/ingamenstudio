@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Ingamen Studio · como foi feito</title>
+<!-- Vídeo deitado 1920×1080. O render.mjs avança a linha do tempo quadro a quadro (window.irPara) e grava cada quadro.
+     As durações das cenas ficam em CENAS: para casar com a voz, troque os números (ou passe ?duracoes=7,12.5,...). -->
+<style>
+@font-face{font-family:Mincho;src:url("../marca/fontes/mincho-500.woff2") format("woff2");font-weight:500}
+@font-face{font-family:Mincho;src:url("../marca/fontes/mincho-800.woff2") format("woff2");font-weight:800}
+@font-face{font-family:Dela;src:url("../marca/fontes/dela-400.woff2") format("woff2");font-weight:400}
+@font-face{font-family:Maquina;src:url("../marca/fontes/courier-prime-bold.woff2") format("woff2");font-weight:700}
+:root{--plum:#14040a;--vinho:#2a0a12;--bordo:#741b2f;--sakura:#f7c6d3;--rosa:#ee7aa0;--hanko:#d8343f;--creme:#fffaf6}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--plum)}
+#palco{position:relative;width:1920px;height:1080px;overflow:hidden;color:var(--creme);font-family:Mincho,Georgia,serif;
+  background:radial-gradient(75% 70% at 55% 45%,#3e0d1b 0%,#22070f 55%,#0e0307 100%)}
+#poas{position:absolute;inset:-60px;opacity:.9;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='%23f7c6d3' fill-opacity='.06' transform='translate(30 30)'%3E%3Cpath id='p' d='M0-2C-4-8-3-13 0-15 3-13 4-8 0-2Z'/%3E%3Cuse href='%23p' transform='rotate(72)'/%3E%3Cuse href='%23p' transform='rotate(144)'/%3E%3Cuse href='%23p' transform='rotate(216)'/%3E%3Cuse href='%23p' transform='rotate(288)'/%3E%3C/g%3E%3C/svg%3E")}
+#grao{position:absolute;inset:0;pointer-events:none;opacity:.09;mix-blend-mode:overlay;z-index:40;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E")}
+#vinheta{position:absolute;inset:0;pointer-events:none;z-index:41;background:radial-gradient(90% 85% at 50% 50%,transparent 60%,#000a 100%)}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:42}
+.cena{position:absolute;inset:0;visibility:hidden}
+.rot{font:700 24px Maquina,"Courier New",monospace;letter-spacing:.3em;text-transform:uppercase;color:var(--sakura)}
+.rot b{color:var(--hanko);font-weight:700}
+.tit{font-weight:800;font-size:92px;line-height:1.02;letter-spacing:-.01em}
+.tit em{font-style:italic;font-weight:500;color:var(--sakura)}
+.tit .forte{font:400 1em Dela,"Arial Black",sans-serif;color:var(--rosa);letter-spacing:-.02em}
+.sub{font:500 34px Mincho,Georgia,serif;color:#f3dfe4}
+.sub b{color:var(--rosa);font-weight:800}
+.cartao{position:absolute;border-radius:22px;overflow:hidden;background:#141213;box-shadow:0 50px 100px #000c,0 0 0 2px #f7c6d34d}
+.cartao img{display:block;width:100%;height:auto}
+.janela{position:absolute;inset:0;overflow:hidden}
+.janela img{position:absolute;left:0;top:0;width:100%;max-width:none}
+.peca{position:absolute;background:var(--creme);color:#2a0a12;border-radius:16px;padding:26px 26px 22px;
+  box-shadow:0 9px 0 #dccbc1,0 10px 0 #b9a59a,0 26px 40px #000a;font:800 32px/1.1 Mincho,Georgia,serif}
+.peca .canto{position:absolute;left:14px;top:10px;font:500 26px Mincho,serif;color:var(--hanko)}
+.peca span.t{display:block;margin-top:22px}
+.pilula{position:absolute;white-space:nowrap;background:var(--hanko);color:var(--creme);border-radius:999px;padding:10px 22px;
+  font:700 26px Maquina,monospace;letter-spacing:.04em;box-shadow:0 12px 26px #0009}
+.ponto{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:var(--creme);box-shadow:0 0 0 7px #d8343f88}
+.logo .moldura{fill:none;stroke:var(--sakura);stroke-width:3.2;stroke-linecap:round}
+.logo .p1{fill:var(--sakura)} .logo .p2{fill:var(--hanko)}
+.nome{font:700 120px Maquina,monospace;letter-spacing:.12em;text-shadow:0 -3px 0 #000c,0 3px 0 #ffffff30}
+.nome .st{display:block;font-size:40px;letter-spacing:1.6em;color:var(--sakura);margin:10px 0 0 .3em}
+.letra{display:inline-block;opacity:0}
+#cursor{position:absolute;left:0;top:0;width:58px;height:58px;visibility:hidden;z-index:32;filter:drop-shadow(0 6px 8px #0009)}
+#hanko{position:absolute;left:0;top:0;width:150px;height:188px;z-index:30;filter:drop-shadow(0 18px 18px #0008)}
+#hanko svg{width:100%;height:100%;overflow:visible}
+#tinta{position:absolute;left:0;top:0;width:170px;height:170px;margin:-85px 0 0 -85px;z-index:29;visibility:hidden;border-radius:22px;
+  background:var(--hanko);display:flex;align-items:center;justify-content:center;color:var(--creme);font:800 60px/1 Mincho,serif;writing-mode:vertical-rl;letter-spacing:.05em}
+.petala{position:absolute;top:-60px;width:24px;height:40px;opacity:.75;z-index:2}
+.url{position:absolute;display:flex;align-items:center;gap:16px;background:#2a0a12;border:3px solid var(--sakura);border-radius:999px;padding:14px 14px 14px 34px;box-shadow:0 30px 70px #000b}
+.url .campo{flex:1;font:500 38px Maquina,monospace;color:var(--creme);white-space:nowrap;overflow:hidden}
+.url .bt{background:var(--hanko);color:var(--creme);border-radius:999px;padding:16px 34px;font:400 30px Dela,sans-serif}
+.papel{position:absolute;background:#fff;border-radius:6px;box-shadow:0 40px 80px #000c}
+.cota{position:absolute;font:700 28px Maquina,monospace;color:var(--creme);white-space:nowrap}
+.tema{position:absolute;left:0;right:0;text-align:center;font:400 64px Dela,sans-serif;color:var(--creme);opacity:0;text-shadow:0 8px 24px #000c}
+.cont{font:400 230px/1 Dela,sans-serif;color:var(--rosa)}
+</style>
+</head>
+<body>
+<div id="palco">
+  <div id="poas"></div>
+  <div id="petalas"></div>
+
+  <!-- 1 · abertura -->
+  <section class="cena" id="c1">
+    <svg class="logo" id="logo1" viewBox="0 0 48 48" style="position:absolute;left:520px;top:230px;width:250px;height:250px;overflow:visible">
+      <path class="moldura" id="moldura1" d="M5 15H20M5 37H39M11 9V43M33 29V43"/>
+      <g transform="translate(33 15)"><g id="flor1"></g></g>
+    </svg>
+    <div class="nome" id="nome1" style="position:absolute;left:810px;top:270px"><span id="letras1"></span><span class="st" id="st1">studio</span></div>
+    <div class="tit" id="tag1" style="position:absolute;left:0;right:0;top:620px;text-align:center;font-size:88px">Crie <em>no navegador,</em> <span class="forte">sem login.</span></div>
+  </section>
+
+  <!-- 2 · importar -->
+  <section class="cena" id="c2">
+    <div class="rot" style="position:absolute;left:120px;top:150px">一 · importa</div>
+    <div class="tit" style="position:absolute;left:120px;top:200px;width:700px">Qualquer site <span class="forte">vira tela.</span></div>
+    <div class="peca" id="f1" style="left:120px;top:520px;width:230px"><span class="canto">一</span><span class="t">Do computador</span></div>
+    <div class="peca" id="f2" style="left:370px;top:520px;width:230px"><span class="canto">二</span><span class="t">Do GitHub</span></div>
+    <div class="peca" id="f3" style="left:620px;top:520px;width:230px"><span class="canto">三</span><span class="t">Por link</span></div>
+    <div class="sub" id="js2" style="position:absolute;left:120px;top:780px;width:720px">Até sites montados com <b>JavaScript</b>.</div>
+    <div class="cartao" id="imp2" style="left:930px;top:190px;width:880px;height:495px"><div class="janela"><img src="cenas-h/importar.png" alt="" id="imp2i"></div></div>
+    <div class="url" id="url2" style="left:930px;top:400px;width:880px"><div class="campo"><span id="url2t"></span><span id="caret2">|</span></div><div class="bt">Importar</div></div>
+    <div class="cartao" id="est2" style="left:930px;top:190px;width:880px;height:495px"><img src="cenas-h/estudio.png" alt=""></div>
+    <div class="pilula" id="vira2" style="left:1240px;top:730px">vira tela editável</div>
+  </section>
+
+  <!-- 3 · editar -->
+  <section class="cena" id="c3">
+    <div class="rot" style="position:absolute;left:120px;top:70px">二 · edita</div>
+    <div class="tit" style="position:absolute;left:120px;top:110px;font-size:76px">Edite <em>do seu jeito.</em></div>
+    <div class="cartao" id="rec3" style="left:400px;top:250px;width:1320px;height:742px"><img src="cenas-h/recursos.png" alt=""></div>
+    <div class="ponto" id="d3a" style="left:1047px;top:384px"></div><div class="pilula" id="l3a" style="left:1090px;top:296px">réguas e guias</div>
+    <div class="ponto" id="d3b" style="left:506px;top:510px"></div><div class="pilula" id="l3b" style="left:150px;top:470px">camadas</div>
+    <div class="ponto" id="d3c" style="left:882px;top:703px"></div><div class="pilula" id="l3c" style="left:640px;top:745px">seleção e medidas</div>
+    <div class="ponto" id="d3d" style="left:1588px;top:695px"></div><div class="pilula" id="l3d" style="left:1540px;top:760px">Inspetor</div>
+  </section>
+
+  <!-- 4 · temas -->
+  <section class="cena" id="c4">
+    <div class="tit" id="tit4" style="position:absolute;left:0;right:0;top:70px;text-align:center;font-size:76px">O Studio <em>troca de roupa.</em></div>
+    <div class="cartao" id="tm4" style="left:360px;top:210px;width:1200px;height:675px">
+      <img src="cenas-h/tema-rosa.png" alt="" class="tm" style="position:absolute;inset:0">
+      <img src="cenas-h/tema-grafite.png" alt="" class="tm" style="position:absolute;inset:0;opacity:0">
+      <img src="cenas-h/tema-verde.png" alt="" class="tm" style="position:absolute;inset:0;opacity:0">
+      <img src="cenas-h/tema-bordo.png" alt="" class="tm" style="position:absolute;inset:0;opacity:0">
+    </div>
+    <div class="tema" style="top:920px">rosa</div>
+    <div class="tema" style="top:920px">grafite</div>
+    <div class="tema" style="top:920px">verde militar</div>
+    <div class="tema" style="top:920px">bordô</div>
+  </section>
+
+  <!-- 5 · textos -->
+  <section class="cena" id="c5">
+    <div class="rot" style="position:absolute;left:120px;top:200px">三 · textos</div>
+    <div class="tit" style="position:absolute;left:120px;top:250px;width:620px;font-size:84px">Todo texto <em>num lugar só.</em></div>
+    <div class="sub" style="position:absolute;left:120px;top:560px;width:600px;line-height:1.5">Reescreva, <b>traduza</b> e marque o que já foi revisado.</div>
+    <div class="cartao" id="tx5" style="left:780px;top:220px;width:1040px;height:585px"><img src="cenas-h/textos.png" alt=""></div>
+    <div id="dig5" style="position:absolute;left:1143px;top:372px;font:500 19px system-ui,sans-serif;color:#2a0a12;background:#fff;padding:2px 4px;opacity:0"><span id="dig5t"></span></div>
+    <div class="pilula" id="fil5" style="left:1180px;top:150px">Filtrar por: maiores, menores, avulsos…</div>
+  </section>
+
+  <!-- 6 · tamanho real -->
+  <section class="cena" id="c6">
+    <div class="rot" style="position:absolute;left:120px;top:190px">四 · imprime</div>
+    <div class="tit" style="position:absolute;left:120px;top:240px;width:640px;font-size:84px">Do tamanho <em>da régua.</em></div>
+    <div class="sub" id="s6" style="position:absolute;left:120px;top:540px;width:620px;line-height:1.5">Régua em <b>cm</b> ou polegadas, e PNG em <b>300 dpi</b>.</div>
+    <div class="cartao" id="rg6" style="left:820px;top:200px;width:1000px;height:563px"><div class="janela"><img src="cenas-h/regua-cm.png" alt="" id="rg6i"></div></div>
+    <div class="cartao" id="ex6" style="left:820px;top:200px;width:1000px;height:563px"><div class="janela"><img src="cenas-h/exportar.png" alt="" id="ex6i"></div></div>
+    <div id="dec6" style="position:absolute;left:1020px;top:150px;width:560px;height:800px">
+      <div class="papel" style="left:80px;top:60px;width:400px;height:620px">
+        <svg viewBox="0 0 100 155" style="position:absolute;inset:30px;width:340px;height:560px" aria-hidden="true">
+          <g fill="none" stroke="#1a060b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="flor6">
+            <path d="M50 70C38 52 40 36 50 30 60 36 62 52 50 70Z"/><path d="M50 70C32 64 22 50 27 39 39 37 50 52 50 70Z"/><path d="M50 70C68 64 78 50 73 39 61 37 50 52 50 70Z"/>
+            <path d="M50 70C36 78 30 92 37 100 47 98 52 84 50 70Z"/><path d="M50 70C64 78 70 92 63 100 53 98 48 84 50 70Z"/>
+            <circle cx="50" cy="70" r="5"/><path d="M50 104C48 120 42 132 30 142M47 122C38 118 30 120 24 126M48 116C58 112 66 114 72 120"/>
+          </g>
+        </svg>
+      </div>
+      <svg style="position:absolute;left:80px;top:700px;width:400px;height:30px;overflow:visible" aria-hidden="true"><path d="M2 15H398M2 4V26M398 4V26" stroke="#f7c6d3" stroke-width="3"/></svg>
+      <div class="cota" style="left:240px;top:740px">10 cm</div>
+      <svg style="position:absolute;left:500px;top:60px;width:30px;height:620px;overflow:visible" aria-hidden="true"><path d="M15 2V618M4 2H26M4 618H26" stroke="#f7c6d3" stroke-width="3"/></svg>
+      <div class="cota" style="left:545px;top:350px">15,5 cm</div>
+    </div>
+    <div class="pilula" id="arq6" style="left:120px;top:720px">rosa 10x15,5cm.png · 300 dpi</div>
+    <div class="sub" id="tat6" style="position:absolute;left:120px;top:810px;width:640px">Pronto pro <b>decalque</b>.</div>
+  </section>
+
+  <!-- 7 · exportar -->
+  <section class="cena" id="c7">
+    <div class="rot" style="position:absolute;left:120px;top:110px">五 · exporta</div>
+    <div class="tit" style="position:absolute;left:120px;top:150px;font-size:80px">HTML limpo, <em>pronto pra publicar.</em></div>
+    <div class="cartao" id="ex7" style="left:260px;top:300px;width:1400px;height:700px;height:700px"><div class="janela"><img src="cenas-h/exportar.png" alt="" id="ex7i"></div></div>
+  </section>
+
+  <!-- 8 · por dentro -->
+  <section class="cena" id="c8">
+    <div class="rot" style="position:absolute;left:0;right:0;top:110px;text-align:center">六 · por dentro</div>
+    <div class="tit" style="position:absolute;left:0;right:0;top:160px;text-align:center;font-size:84px">Pequeno <em>de propósito.</em></div>
+    <div class="peca" style="left:150px;top:400px;width:250px"><span class="canto">一</span><span class="t">HTML, CSS e JS puros</span></div>
+    <div class="peca" style="left:430px;top:400px;width:250px"><span class="canto">二</span><span class="t">sem framework</span></div>
+    <div class="peca" style="left:710px;top:400px;width:250px"><span class="canto">三</span><span class="t">sem build</span></div>
+    <div class="peca" style="left:990px;top:400px;width:250px"><span class="canto">四</span><span class="t">contraste AA</span></div>
+    <div class="peca" style="left:1270px;top:400px;width:250px"><span class="canto">文</span><span class="t">tokens de tema</span></div>
+    <div class="peca" style="left:1550px;top:400px;width:250px"><span class="canto">入</span><span class="t">abre sem internet</span></div>
+    <div id="num8" style="position:absolute;left:0;right:0;top:640px;display:flex;align-items:baseline;justify-content:center;gap:30px">
+      <span class="cont"><span id="cont8">0</span>+</span><span class="sub" style="font-size:48px">testes automáticos</span>
+    </div>
+  </section>
+
+  <!-- 9 · fecho -->
+  <section class="cena" id="c9">
+    <svg class="logo" viewBox="0 0 48 48" id="logo9" style="position:absolute;left:560px;top:250px;width:220px;height:220px;overflow:visible">
+      <path class="moldura" d="M5 15H20M5 37H39M11 9V43M33 29V43"/>
+      <g transform="translate(33 15)"><g id="flor9"></g></g>
+    </svg>
+    <div class="nome" id="nome9" style="position:absolute;left:820px;top:280px">ingamen<span class="st">studio</span></div>
+    <div class="tit" id="tag9" style="position:absolute;left:0;right:0;top:600px;text-align:center;font-size:80px">Crie <em>no navegador,</em> <span class="forte">sem login.</span></div>
+    <div id="url9" style="position:absolute;left:0;right:0;top:770px;text-align:center;font:700 36px Maquina,monospace;letter-spacing:.06em;color:var(--sakura)">ingamenstudio.com.br</div>
+  </section>
+
+  <div id="tinta">画面</div>
+
+  <!-- o Hanko: o carimbo da marca, com a flor da logo na cabeça -->
+  <div id="hanko">
+    <svg viewBox="-20 -24 160 200" aria-hidden="true">
+      <g id="hk">
+        <ellipse cx="60" cy="168" rx="46" ry="7" fill="#000" opacity=".35" id="hk-sombra"/>
+        <rect x="32" y="146" width="20" height="16" rx="6" fill="#8f1622"/><rect x="68" y="146" width="20" height="16" rx="6" fill="#8f1622"/>
+        <g id="hk-braco-e"><path d="M14 92 Q-6 104 -2 124" fill="none" stroke="#b0232f" stroke-width="11" stroke-linecap="round"/></g>
+        <g id="hk-braco-d"><path d="M106 92 Q126 104 122 124" fill="none" stroke="#b0232f" stroke-width="11" stroke-linecap="round"/></g>
+        <rect x="8" y="22" width="104" height="128" rx="22" fill="#8f1622"/>
+        <rect x="8" y="16" width="104" height="128" rx="22" fill="#d8343f" id="hk-corpo"/>
+        <rect x="18" y="26" width="84" height="108" rx="14" fill="none" stroke="#fffaf6" stroke-opacity=".55" stroke-width="3"/>
+        <g transform="translate(98 22)" id="hk-flor">
+          <path d="M0-2 L-4.4-10 0-18 4.4-10Z" fill="#f7c6d3"/><path d="M0-2 L-4.4-10 0-18 4.4-10Z" fill="#fffaf6" transform="rotate(60)"/>
+          <path d="M0-2 L-4.4-10 0-18 4.4-10Z" fill="#f7c6d3" transform="rotate(120)"/><path d="M0-2 L-4.4-10 0-18 4.4-10Z" fill="#fffaf6" transform="rotate(180)"/>
+          <path d="M0-2 L-4.4-10 0-18 4.4-10Z" fill="#f7c6d3" transform="rotate(240)"/><path d="M0-2 L-4.4-10 0-18 4.4-10Z" fill="#fffaf6" transform="rotate(300)"/>
+        </g>
+        <ellipse cx="32" cy="92" rx="10" ry="6" fill="#f7c6d3" opacity=".75"/><ellipse cx="88" cy="92" rx="10" ry="6" fill="#f7c6d3" opacity=".75"/>
+        <g id="hk-olhos">
+          <g class="hk-olho"><ellipse cx="42" cy="74" rx="8" ry="10.5" fill="#1a060b"/><circle cx="45" cy="70" r="3" fill="#fff"/></g>
+          <g class="hk-olho"><ellipse cx="78" cy="74" rx="8" ry="10.5" fill="#1a060b"/><circle cx="81" cy="70" r="3" fill="#fff"/></g>
+        </g>
+        <path id="hk-sorri" d="M50 96 Q60 106 70 96" fill="none" stroke="#1a060b" stroke-width="4" stroke-linecap="round"/>
+        <ellipse id="hk-o" cx="60" cy="100" rx="7" ry="8" fill="#1a060b" opacity="0"/>
+      </g>
+    </svg>
+  </div>
+
+  <svg id="cursor" viewBox="0 0 24 24"><path d="M4 2l15 10.5-6.6 1.3 3.9 7.4-3 1.6-3.9-7.5L4 20z" fill="#fff" stroke="#1a060b" stroke-width="1.4" stroke-linejoin="round"/></svg>
+  <div id="grao"></div>
+  <div id="vinheta"></div>
+  <div id="flash"></div>
+</div>
+
+<script src="../libs/gsap/gsap.min.js"></script>
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const PET = 'M0-2 L-2.9-6.6 0-12 2.9-6.6Z';
+for (const id of ['flor1', 'flor9']) $('#' + id).innerHTML = [0,1,2,3,4,5].map(i => `<path class="p${1 + i % 2}" transform="rotate(${i * 60})" d="${PET}"/>`).join('');
+$('#letras1').innerHTML = [...'ingamen'].map(c => `<span class="letra">${c}</span>`).join('');
+const cores = ['#f7c6d3', '#d8343f', '#f7c6d3', '#ee7aa0'];
+$('#petalas').innerHTML = Array.from({length: 16}, (_, i) => `<svg class="petala" viewBox="-4 -13 8 12" style="left:${(i * 131 + 60) % 1880}px"><path d="${PET}" fill="${cores[i % 4]}"/></svg>`).join('');
+
+// Durações das cenas, em segundos (casam com os blocos do roteiro em video/roteiro.md)
+const CENAS = [['c1', 7], ['c2', 12.5], ['c3', 7.5], ['c4', 4.5], ['c5', 8.5], ['c6', 10.5], ['c7', 5], ['c8', 13], ['c9', 6.5]];
+const pedidas = new URLSearchParams(location.search).get('duracoes');
+if (pedidas) pedidas.split(',').map(Number).forEach((d, i) => { if (d > 0 && CENAS[i]) CENAS[i][1] = d; });
+const T = {}, D = {}; let soma = 0;
+for (const [id, d] of CENAS) { T[id] = soma; D[id] = d; soma += d; }
+const DUR = soma;
+
+gsap.defaults({ease: 'power3.out'});
+const tl = gsap.timeline({paused: true});
+const entra = (sel, t) => tl.set(sel, {visibility: 'visible'}, t);
+const sai = (sel, t) => tl.set(sel, {visibility: 'hidden'}, t);
+const flash = (t, a = .8) => tl.fromTo('#flash', {opacity: a}, {opacity: 0, duration: .22, ease: 'power2.out', immediateRender: false}, t);
+const tranco = (t, f = 1) => tl.fromTo('#palco', {x: 0, y: 0}, {keyframes: [{x: -12 * f, y: 7 * f, duration: .04}, {x: 9 * f, y: -5 * f, duration: .04}, {x: -4 * f, y: 2 * f, duration: .04}, {x: 0, y: 0, duration: .05}], ease: 'none', immediateRender: false}, t);
+const cursorEm = (t, de, para, dur = .7) => { tl.set('#cursor', {visibility: 'visible', x: de[0], y: de[1], scale: 1}, t); tl.to('#cursor', {x: para[0], y: para[1], duration: dur, ease: 'power2.inOut'}, t); };
+const clique = t => tl.to('#cursor', {keyframes: [{scale: .78, duration: .08}, {scale: 1, duration: .12}]}, t);
+const digita = (sel, texto, t, cps = 16) => [...texto].forEach((_, i) => tl.set(sel, {textContent: texto.slice(0, i + 1)}, t + i / cps));
+
+// ---- o Hanko ----
+let hx = 2100, hy = 760;   // canto de cima à esquerda, em px do palco
+tl.set('#hanko', {x: hx, y: hy}, 0);
+tl.set('#hk-braco-d', {transformOrigin: '106px 92px'}, 0); tl.set('#hk-braco-e', {transformOrigin: '14px 92px'}, 0);
+const amassa = t => tl.fromTo('#hk', {scaleX: 1, scaleY: 1}, {keyframes: [{scaleX: 1.14, scaleY: .84, duration: .07}, {scaleX: .96, scaleY: 1.05, duration: .1}, {scaleX: 1, scaleY: 1, duration: .12}], transformOrigin: '60px 162px', ease: 'none', immediateRender: false}, t);
+const pula = (t, x, y, dur = .6, alto = 110) => {
+  const topo = Math.min(hy, y) - alto;
+  tl.to('#hanko', {x, duration: dur, ease: 'power1.inOut'}, t);
+  tl.to('#hanko', {y: topo, duration: dur * .5, ease: 'power2.out'}, t);
+  tl.to('#hanko', {y, duration: dur * .5, ease: 'power2.in'}, t + dur * .5);
+  amassa(t + dur); hx = x; hy = y;
+};
+const anda = (t, x, y, dur = .9) => { const n = Math.max(1, Math.round(Math.hypot(x - hx, y - hy) / 260)); const x0 = hx, y0 = hy;
+  for (let i = 1; i <= n; i++) pula(t + (i - 1) * dur / n, x0 + (x - x0) * i / n, y0 + (y - y0) * i / n, dur / n, 50); };
+const pisca = t => tl.to('.hk-olho', {keyframes: [{scaleY: .1, duration: .06}, {scaleY: 1, duration: .08}], transformOrigin: '50% 50%', ease: 'none'}, t);
+const acena = (t, n = 3) => tl.to('#hk-braco-d', {keyframes: [...Array(n)].flatMap(() => [{rotation: -120, duration: .14}, {rotation: -80, duration: .14}]).concat([{rotation: 0, duration: .2}]), ease: 'sine.inOut'}, t);
+const aponta = (t, lado = 'd', ang = -70, segura = 1.2) => tl.to(`#hk-braco-${lado}`, {keyframes: [{rotation: lado === 'd' ? ang : -ang, duration: .2}, {rotation: lado === 'd' ? ang : -ang, duration: segura}, {rotation: 0, duration: .25}]}, t);
+const boca = (t, aberta) => { tl.set('#hk-o', {opacity: aberta ? 1 : 0}, t); tl.set('#hk-sorri', {opacity: aberta ? 0 : 1}, t); };
+const olha = (t, dx, dy = 0) => tl.to('#hk-olhos', {x: dx, y: dy, duration: .2}, t);
+const pinta = (t, cor, dur = .25) => tl.to('#hk-corpo', {attr: {fill: cor}, duration: dur, ease: 'none'}, t);
+// carimbo: o Hanko pula, bate no chão, a tinta vermelha cobre a tela e a cena troca por baixo dela
+const carimbo = (troca) => {
+  const t = troca - 1.15, cx = hx + 75, cy = hy + 168;
+  boca(t, true);
+  tl.to('#hanko', {y: hy - 150, duration: .32, ease: 'power2.out'}, t);
+  tl.to('#hanko', {y: hy, duration: .16, ease: 'power3.in'}, t + .32);
+  amassa(t + .48); tranco(t + .48, 1.4); boca(t + .6, false);
+  tl.set('#tinta', {visibility: 'visible', x: cx, y: cy, scale: .2, opacity: 1, rotation: -6}, t + .48);
+  tl.to('#tinta', {scale: 1, duration: .14, ease: 'back.out(3)'}, t + .48);
+  tl.to('#tinta', {scale: 18, rotation: 0, duration: .5, ease: 'power3.in'}, t + .72);
+  tl.to('#tinta', {opacity: 0, duration: .4, ease: 'power1.out'}, troca + .05);
+  sai('#tinta', troca + .5);
+};
+
+// fundo e pétalas
+tl.fromTo('#poas', {x: 0, y: 0}, {x: 60, y: 120, duration: DUR, ease: 'none'}, 0);
+$$('.petala').forEach((p, i) => {
+  const d = 6 + (i % 5) * 1.2, atraso = (i * 1.7) % 7;
+  tl.fromTo(p, {y: -60, rotation: i * 40, x: 0}, {y: 1160, rotation: i * 40 + 300, x: (i % 2 ? 1 : -1) * 140, duration: d, ease: 'none', repeat: Math.ceil((DUR - atraso) / d)}, atraso);
+});
+for (let t = 1.7; t < DUR; t += 2.3 + (t * 7 % 1.1)) pisca(t);
+
+// 1 · abertura
+{ const a = x => T.c1 + x;
+  entra('#c1', 0);
+  const L = $('#moldura1').getTotalLength();
+  tl.fromTo('#moldura1', {strokeDasharray: L, strokeDashoffset: L}, {strokeDashoffset: 0, duration: 1, ease: 'power2.inOut'}, a(.15));
+  tl.fromTo('#flor1 path', {scale: 0, transformOrigin: '0 0', opacity: 0}, {scale: 1, opacity: 1, duration: .45, stagger: .07, ease: 'back.out(2.2)'}, a(.75));
+  tl.fromTo('#flor1', {rotation: -120, transformOrigin: '0 0'}, {rotation: 0, duration: 1.2}, a(.75));
+  tl.to('#letras1 .letra', {opacity: 1, duration: .01, stagger: .09, ease: 'none'}, a(1.2));
+  tl.from('#st1', {opacity: 0, letterSpacing: '3em', duration: .8}, a(1.9));
+  pula(a(2.3), 1500, 560, .7); pula(a(3.0), 1420, 470, .5); acena(a(3.5)); boca(a(3.5), true); boca(a(4.1), false);
+  tl.from('#tag1', {y: 60, opacity: 0, duration: .6}, a(3.8));
+  tl.fromTo('#tag1 .forte', {scale: 1.6, opacity: 0}, {scale: 1, opacity: 1, duration: .3, ease: 'power4.out'}, a(4.4)); tranco(a(4.55));
+  olha(a(4.4), -6, 3); olha(a(5.4), 0);
+  carimbo(T.c2);
+  sai('#c1', T.c2);
+}
+
+// 2 · importar
+{ const a = x => T.c2 + x;
+  entra('#c2', T.c2);
+  tl.from('#c2 .rot, #c2 .tit', {y: 50, opacity: 0, duration: .5, stagger: .1}, a(.1));
+  ['#f1', '#f2', '#f3'].forEach((s, i) => { tl.fromTo(s, {y: -700, rotation: (i - 1) * 14}, {y: 0, rotation: (i - 1) * -3, duration: .45, ease: 'power3.in', immediateRender: false}, a(.9 + i * .45)); tranco(a(1.35 + i * .45), .6); });
+  tl.set(['#f1', '#f2', '#f3'], {y: -700}, T.c2);
+  pula(a(.3), 940, 830, .7);
+  tl.fromTo('#imp2', {x: 300, opacity: 0, rotationY: -20, transformPerspective: 1600}, {x: 0, opacity: 1, rotationY: 0, duration: .8}, a(2.2));
+  tl.fromTo('#imp2i', {scale: 1, transformOrigin: '50% 45%'}, {scale: 1.7, duration: 3, ease: 'power1.inOut'}, a(2.6));
+  tl.set('#url2', {opacity: 0}, T.c2); tl.set(['#est2', '#vira2'], {opacity: 0}, T.c2);
+  tl.to('#f3', {y: -14, boxShadow: '0 9px 0 #dccbc1,0 10px 0 #b9a59a,0 0 0 6px #d8343f,0 26px 40px #000a', duration: .3}, a(4.6));
+  aponta(a(4.6), 'd', -60, 1);
+  tl.to('#imp2', {opacity: 0, scale: .92, duration: .35, ease: 'power2.in'}, a(5.2));
+  tl.fromTo('#url2', {opacity: 0, y: 40}, {opacity: 1, y: 0, duration: .4}, a(5.5));
+  digita('#url2t', 'https://seusite.com.br', a(5.9), 15);
+  tl.to('#caret2', {keyframes: [{opacity: 0, duration: .01}, {opacity: 1, duration: .01, delay: .3}, {opacity: 0, duration: .01, delay: .3}, {opacity: 1, duration: .01, delay: .3}]}, a(5.6));
+  tl.from('#js2', {x: -40, opacity: 0, duration: .5}, a(6.4));
+  cursorEm(a(7.0), [1900, 900], [1700, 450], .6); clique(a(7.7));
+  tl.to('#url2 .bt', {keyframes: [{scale: .92, duration: .08}, {scale: 1, duration: .15}]}, a(7.7));
+  sai('#cursor', a(8.1));
+  tl.to('#url2', {opacity: 0, scale: .6, duration: .3, ease: 'power2.in'}, a(8.1));
+  tl.fromTo('#est2', {opacity: 0, scale: .3}, {opacity: 1, scale: 1, duration: .6, ease: 'back.out(1.4)'}, a(8.35)); flash(a(8.35), .5);
+  tl.fromTo('#vira2', {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: .4}, a(8.9));
+  boca(a(8.4), true); boca(a(9.1), false); pula(a(9.3), 1080, 770, .5);
+  sai('#c2', T.c3);
+}
+
+// 3 · editar
+{ const a = x => T.c3 + x;
+  entra('#c3', T.c3); flash(T.c3, .6);
+  tl.from('#c3 .rot, #c3 .tit', {y: 50, opacity: 0, duration: .5, stagger: .1}, a(.05));
+  tl.fromTo('#rec3', {y: 300, opacity: 0}, {y: 0, opacity: 1, duration: .7}, a(.1));
+  tl.fromTo('#rec3 img', {scale: 1, transformOrigin: '60% 40%'}, {scale: 1.06, duration: D.c3, ease: 'none'}, a(.1));
+  pula(a(.2), 140, 820, .8);
+  [['#d3a', '#l3a'], ['#d3b', '#l3b'], ['#d3c', '#l3c'], ['#d3d', '#l3d']].forEach(([d, l], i) => {
+    const t = a(1.2 + i * 1.1);
+    tl.fromTo(d, {scale: 0}, {scale: 1, duration: .3, ease: 'back.out(3)'}, t);
+    tl.fromTo(l, {scale: .4, opacity: 0}, {scale: 1, opacity: 1, duration: .3, ease: 'back.out(2)'}, t + .1);
+  });
+  olha(a(1.2), 6, -4); aponta(a(1.2), 'd', -50, 3.5); olha(a(5.5), 0);
+  sai('#c3', T.c4);
+}
+
+// 4 · temas
+{ const a = x => T.c4 + x;
+  entra('#c4', T.c4); flash(T.c4, .6);
+  tl.fromTo('#tit4', {scale: 1.5, opacity: 0}, {scale: 1, opacity: 1, duration: .3, ease: 'power4.out'}, a(0));
+  tl.fromTo('#tm4', {y: 260, opacity: 0}, {y: 0, opacity: 1, duration: .5}, a(.05));
+  pula(a(.1), 1610, 860, .6);
+  const tms = $$('#c4 .tm'), nomes = $$('#c4 .tema'), tons = ['#d8343f', '#4b4b4f', '#56663a', '#741b2f'];
+  const passo = Math.min(.95, (D.c4 - .6) / 4);
+  tms.forEach((img, i) => {
+    const t = a(.4 + i * passo);
+    if (i) { tl.set(tms[i - 1], {opacity: 0}, t); tl.set(img, {opacity: 1}, t); flash(t, .3); tl.set(nomes[i - 1], {opacity: 0}, t); amassa(t); }
+    tl.set(nomes[i], {opacity: 1}, t); pinta(t, tons[i], .15);
+    tl.fromTo(img, {scale: 1.06, x: -40}, {scale: 1, x: 0, duration: passo, ease: 'power2.out'}, t);
+  });
+  pinta(T.c5 - .1, '#d8343f', .2);
+  sai('#c4', T.c5);
+}
+
+// 5 · textos
+{ const a = x => T.c5 + x;
+  entra('#c5', T.c5); flash(T.c5, .6);
+  tl.from('#c5 .rot, #c5 .tit, #c5 .sub', {y: 50, opacity: 0, duration: .5, stagger: .12}, a(.05));
+  tl.fromTo('#tx5', {x: 400, opacity: 0, rotation: 3}, {x: 0, opacity: 1, rotation: 0, duration: .7}, a(.2));
+  pula(a(.3), 560, 830, .7);
+  tl.set('#dig5', {opacity: 1}, a(2)); tl.set('#dig5', {opacity: 0}, T.c5); digita('#dig5t', 'Ingamen Studio · crie no navegador', a(2.1), 14);
+  tl.fromTo('#fil5', {opacity: 0, y: -30}, {opacity: 1, y: 0, duration: .4, ease: 'back.out(2)'}, a(4.2));
+  olha(a(4.2), 6, -6); aponta(a(4.2), 'd', -95, 2.2); olha(a(6.5), 0);
+  sai('#c5', T.c6);
+}
+
+// 6 · tamanho real
+{ const a = x => T.c6 + x;
+  entra('#c6', T.c6); flash(T.c6, .6);
+  tl.from('#c6 .rot, #c6 .tit, #s6', {y: 50, opacity: 0, duration: .5, stagger: .12}, a(.05));
+  tl.set(['#ex6', '#dec6', '#arq6', '#tat6'], {opacity: 0}, T.c6);
+  tl.fromTo('#rg6', {y: 300, opacity: 0}, {y: 0, opacity: 1, duration: .6}, a(.15));
+  tl.fromTo('#rg6i', {scale: 1, transformOrigin: '22% 17%'}, {scale: 2.6, duration: 2.2, ease: 'power2.inOut'}, a(.9));
+  pula(a(.2), 600, 860, .7);
+  tl.to('#rg6', {opacity: 0, duration: .25}, a(3.3));
+  tl.fromTo('#ex6', {opacity: 0, scale: .95}, {opacity: 1, scale: 1, duration: .35}, a(3.4));
+  tl.fromTo('#ex6i', {scale: 1, transformOrigin: '57% 23%'}, {scale: 2.2, duration: 1.2, ease: 'power2.inOut'}, a(3.6));
+  cursorEm(a(4.4), [1880, 900], [1330, 480], .6); clique(a(5.1)); flash(a(5.15), .4);
+  sai('#cursor', a(5.4));
+  tl.to('#ex6', {opacity: 0, y: -60, duration: .3, ease: 'power2.in'}, a(5.4));
+  tl.fromTo('#dec6', {opacity: 0, y: 220, rotation: -4}, {opacity: 1, y: 0, rotation: 0, duration: .7, ease: 'back.out(1.3)'}, a(5.6));
+  const flor = $$('#flor6 path, #flor6 circle');
+  flor.forEach(p => { const L = p.getTotalLength(); tl.fromTo(p, {strokeDasharray: L, strokeDashoffset: L}, {strokeDashoffset: 0, duration: .9, ease: 'power1.inOut'}, a(5.9)); });
+  tl.fromTo('#dec6 svg:not(:first-child), #dec6 .cota', {opacity: 0}, {opacity: 1, duration: .4, stagger: .1}, a(6.6));
+  tl.fromTo('#arq6', {opacity: 0, x: -40}, {opacity: 1, x: 0, duration: .4}, a(7));
+  tl.fromTo('#tat6', {opacity: 0}, {opacity: 1, duration: .4}, a(7.6));
+  boca(a(7.6), true); boca(a(8.2), false); acena(a(7.7), 2);
+  sai('#c6', T.c7);
+}
+
+// 7 · exportar
+{ const a = x => T.c7 + x;
+  entra('#c7', T.c7); flash(T.c7, .6);
+  tl.from('#c7 .rot, #c7 .tit', {y: 50, opacity: 0, duration: .5, stagger: .1}, a(.05));
+  tl.fromTo('#ex7', {rotationX: -25, y: 260, opacity: 0, transformPerspective: 1600}, {rotationX: 0, y: 0, opacity: 1, duration: .7}, a(.15));
+  tl.fromTo('#ex7i', {scale: 1.25, x: -40, y: -170, transformOrigin: '0 0'}, {scale: 1.55, x: -160, y: -300, duration: D.c7, ease: 'power1.inOut'}, a(.15));
+  pula(a(.2), 1700, 860, .7); olha(a(1), -6, -3);
+  sai('#c7', T.c8);
+}
+
+// 8 · por dentro
+{ const a = x => T.c8 + x;
+  entra('#c8', T.c8); flash(T.c8, .6);
+  tl.from('#c8 .rot, #c8 .tit', {y: 50, opacity: 0, duration: .5, stagger: .1}, a(.05));
+  const pecas = $$('#c8 .peca');
+  tl.set(pecas, {y: -900}, T.c8);
+  pecas.forEach((p, i) => { const t = a(1 + i * .9); tl.to(p, {y: 0, rotation: (i % 2 ? 2 : -2), duration: .4, ease: 'power3.in'}, t); tranco(t + .4, .5); });
+  pula(a(.3), 1780, 300, .8); olha(a(1), -8, 4);
+  tl.fromTo('#num8', {opacity: 0, y: 60}, {opacity: 1, y: 0, duration: .5}, a(6.6));
+  const cont = {v: 0};
+  tl.to(cont, {v: 250, duration: 2.2, ease: 'power2.out', onUpdate: () => { $('#cont8').textContent = Math.round(cont.v); }}, a(6.8));
+  tranco(a(9), .8); boca(a(9), true); boca(a(9.7), false); pula(a(9.2), 1640, 640, .6); acena(a(9.9), 2);
+  carimbo(T.c9);
+  sai('#c8', T.c9);
+}
+
+// 9 · fecho
+{ const a = x => T.c9 + x;
+  entra('#c9', T.c9);
+  tl.fromTo('#logo9', {scale: .4, opacity: 0, rotation: -20}, {scale: 1, opacity: 1, rotation: 0, duration: .7, ease: 'back.out(1.8)'}, a(.1));
+  tl.fromTo('#flor9', {rotation: -180, transformOrigin: '0 0'}, {rotation: 0, duration: 1.4}, a(.1));
+  tl.from('#nome9', {x: 60, opacity: 0, duration: .7}, a(.35));
+  tl.from('#tag9', {y: 50, opacity: 0, duration: .6}, a(1));
+  tl.fromTo('#tag9 .forte', {scale: 1.6, opacity: 0}, {scale: 1, opacity: 1, duration: .3, ease: 'power4.out'}, a(1.5)); tranco(a(1.65));
+  tl.from('#url9', {opacity: 0, duration: .6}, a(2.2));
+  pula(a(.6), 1440, 820, .6); acena(a(2.4), 4); boca(a(2.4), true); boca(a(3.6), false);
+}
+tl.to({}, {duration: .01}, DUR);
+
+window.DURACAO = DUR;
+window.CENAS = CENAS.map(([id, d]) => ({id, inicio: T[id], duracao: d}));
+window.irPara = t => { tl.seek(t, false); };
+window.pronto = document.fonts.ready.then(() => Promise.all([...document.images].map(i => i.decode().catch(() => {}))));
+if (!/render/.test(location.hash)) { window.pronto.then(() => tl.play()); }
+</script>
+</body>
+</html>

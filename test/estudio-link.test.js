@@ -37,7 +37,19 @@ const importar = async (page, link, largura) => { await page.fill('#linkUrl', li
 
 test('a janela mostra quantas importações restam hoje', () => comEstudio({ restantes: 7 }, async ({ page }) => {
   await page.waitForFunction(() => /7 importações restantes hoje/.test(document.querySelector('#linkResto').textContent));
-  assert.match(await page.textContent('#mbox'), /Por link/); assert.match(await page.textContent('#mbox'), /Pelo favorito/);
+  assert.match(await page.textContent('#mbox'), /Por link/); assert.match(await page.textContent('#mbox'), /Navegar e capturar/);
+}));
+
+test('favorito: o nome arrastado é "✿ CAPTURAR", com a marca sem fundo e na cor do texto', () => comEstudio({}, async ({ page }) => {
+  const b = await page.$eval('#bmLink', a => ({ nome: a.innerText.replace(/\s+/g, ' ').trim(), href: a.href.slice(0, 11), svg: !!a.querySelector('svg'), rect: !!a.querySelector('svg rect'), cor: getComputedStyle(a.querySelector('svg g')).fill, texto: getComputedStyle(a).color, flor: a.querySelector('.bm-flor').getBoundingClientRect().width }));
+  assert.deepEqual(b, { nome: '✿ CAPTURAR', href: 'javascript:', svg: true, rect: false, cor: b.texto, texto: 'rgb(26, 18, 22)', flor: 0 });
+}));
+
+test('Importar → Navegar e capturar abre a janela já nos passos do favorito', () => comEstudio({}, async ({ page }) => {
+  await page.click('#mbox [data-act=close]'); await page.click('#top [data-act=open]'); await page.click('#mbox [data-act=navegar]');
+  await page.waitForFunction(() => document.activeElement.id === 'navegarCap', null, { timeout: 2000 });
+  const [t, m] = await page.evaluate(() => [document.querySelector('#bmLink').getBoundingClientRect(), document.querySelector('#mbox').getBoundingClientRect()].map(r => ({ y: r.y, b: r.bottom })));
+  assert.ok(t.y >= m.y && t.b <= m.b, 'o botão CAPTURAR está à vista');
 }));
 
 test('importar por link cria a tela, na largura escolhida, e fecha a janela', () => comEstudio({ respostas: [[200, { captura: CAPTURA, restantes: 9 }]] }, async ({ page, pedidos }) => {

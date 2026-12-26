@@ -267,6 +267,8 @@ function importCapture(data){
   go(scr2.id); commit(); toast(`Página importada: ${scr2.els.length} elementos` + (ligados ? `; ${ligados} elemento(s) ligado(s) a outra tela` : '') + (scr2.limite ? ' (a página é maior que o limite da captura; o fim pode faltar)' : ''));
   avisoImagens();   // imagens que ficaram no projeto original: avisa e oferece buscar na pasta do repositório
 }
+// A marca numa cor só (a do texto), sem fundo
+const MARCA_TINTA = `<svg viewBox="2 1 44 44" aria-hidden="true" focusable="false"><path d="M5 15H20M5 37H39M11 9V43M33 29V43" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/><g transform="translate(33 15)" fill="currentColor"><path transform="rotate(0)" d="M0-2 L-2.9-6.6 0-12 2.9-6.6Z"/><path transform="rotate(60)" d="M0-2 L-2.9-6.6 0-12 2.9-6.6Z"/><path transform="rotate(120)" d="M0-2 L-2.9-6.6 0-12 2.9-6.6Z"/><path transform="rotate(180)" d="M0-2 L-2.9-6.6 0-12 2.9-6.6Z"/><path transform="rotate(240)" d="M0-2 L-2.9-6.6 0-12 2.9-6.6Z"/><path transform="rotate(300)" d="M0-2 L-2.9-6.6 0-12 2.9-6.6Z"/></g></svg>`;
 function showCapture(){
   const href = 'javascript:' + encodeURIComponent('(' + capturaPagina.toString() + ')()');
   $('#mbox').innerHTML = `<div class="mtopo"><b>Importar uma página</b><button data-act="close">Fechar</button></div>
@@ -275,18 +277,24 @@ function showCapture(){
       <select id="linkLarg" aria-label="Largura da tela" style="flex:0 0 auto;width:auto"><option value="1280">Computador</option><option value="390">Celular</option></select>
       <button class="pri" id="linkBtn" data-act="implink">Importar</button></div>
     <div id="linkResto" class="hint" role="status" aria-live="polite"></div>
-    <b>Pelo favorito, no computador</b>
+    <b id="navegarCap" tabindex="-1">Navegar e capturar, no computador</b>
+    <p class="hint">Para telas que o link não alcança: um menu aberto, outra aba, um carrinho cheio.</p>
     <ol>
-      <li>Arraste este botão para a barra de favoritos (Ctrl+Shift+B mostra a barra): <a class="bm" id="bmLink" href="${href}">📥 Capturar p/ Editor</a></li>
-      <li>Abra a página que quer redesenhar, volte ao topo e clique no favorito.</li>
+      <li>Arraste este botão para a barra de favoritos (Ctrl+Shift+B mostra a barra): <a class="bm" id="bmLink" href="${href}">${MARCA_TINTA}<span class="bm-flor">✿ </span>CAPTURAR</a></li>
+      <li>Abra o site, navegue até a tela ficar do jeito que você quer e clique no favorito.</li>
       <li>Ele baixa um <code>captura-….json</code> e copia o conteúdo. Importe aqui:</li>
     </ol>
     <div style="display:flex;gap:8px"><button class="pri" data-act="impfile">Importar arquivo de captura</button></div>
     <textarea id="capPaste" placeholder="…ou cole aqui (Ctrl+V) o que o favorito copiou" style="min-height:90px"></textarea>
     <div><button data-act="imppaste">Importar colado</button></div>
+    <p class="hint">Projeto no GitHub, só com HTML, CSS e JavaScript? Dá para navegar nele aqui dentro: Importar → Do GitHub → Navegar e capturar.</p>
     <p class="hint">A captura é uma “foto” editável: posições fixas, sem o layout responsivo e sem o JavaScript da página. Role a página até o fim antes de capturar, senão imagens que carregam ao rolar podem vir vazias. O importar por link abre a página num navegador do servidor do Studio (o resto do Studio roda só no seu aparelho), não entra em páginas com login e tem limite de 10 por dia.</p>`;
   $('#bmLink').onclick = e => { e.preventDefault(); toast('Arraste o botão para a barra de favoritos — não clique aqui.'); };
   $('#linkUrl').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); linkImportar(); } });
   linkRestantes();
   $('#modal').classList.add('on');
+}
+function showNavegar(){
+  showCapture();
+  setTimeout(() => { const t = $('#navegarCap'); t?.scrollIntoView({block: 'start'}); t?.focus({preventScroll: true}); });   // depois do foco automático da janela (acessibilidade.js)
 }
