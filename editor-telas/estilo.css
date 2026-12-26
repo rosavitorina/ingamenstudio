@@ -17,6 +17,7 @@ button{background:var(--panel2);border:1px solid var(--ctl);border-radius:8px;pa
 button:hover{border-color:var(--acc)}
 button.pri{background:var(--acc2);border-color:var(--sakura);color:var(--cor-acao-texto)}
 input,select,textarea{background:var(--cor-fundo-campo);border:1px solid var(--ctl);border-radius:7px;padding:5px 7px;width:100%;min-width:0}
+#rulUnit{width:auto;flex:none}   /* o padrão dos campos é 100%: na barra de baixo ele esticava */
 input[type=color]{padding:2px;height:30px;cursor:pointer}
 input[type=checkbox]{width:auto}
 input:focus,select:focus,textarea:focus{border-color:var(--acc)}
