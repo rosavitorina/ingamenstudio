@@ -5,7 +5,7 @@ Responda, escreva commits, PRs e textos do site em **português do Brasil**, sim
 
 O Ingamen Studio é um estúdio de telas que roda no navegador, sem conta: importa sites (por link, do GitHub ou do
 computador), edita e exporta HTML limpo. No ar em https://ingamenstudio.com.br (Cloudflare Workers, deploy automático
-a cada push na `main`). Repositório: `rosavitorina/ingamenstudio` (privado).
+a cada push na `main`). Repositório: `rosavitorina/ingamenstudio` (público: nada de dado pessoal em arquivo, commit, PR ou issue).
 
 ## Mapa
 
@@ -35,7 +35,7 @@ verde localmente.
 
 ## Como trabalhar
 
-1. Trabalhe numa branch (worktree em `../ui-kit-wt/<nome>`), nunca direto na `main`.
+1. Trabalhe numa branch (worktree em `../ingamenstudio-wt/<nome>`), nunca direto na `main`.
 2. Escreva ou ajuste o teste junto com o código. Bug corrigido ganha teste que falharia sem a correção.
 3. Rode `npm test` e veja a saída antes de dizer que terminou.
 4. Abra o PR no formato do template (`.github/pull_request_template.md`).
