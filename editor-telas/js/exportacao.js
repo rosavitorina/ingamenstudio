@@ -101,7 +101,7 @@ function showHelp(){
     ['Ctrl+Z / Ctrl+Shift+Z','desfazer / refazer'],['Ctrl+C / Ctrl+V','copiar / colar (também entre telas)'],['Ctrl+D','duplicar'],
     ['Ctrl+A','selecionar tudo'],['Ctrl+L','trancar / destrancar a posição'],['Ctrl+G / Ctrl+Shift+G','agrupar / desagrupar'],['Ctrl+E','mesclar as camadas selecionadas em uma (com um elemento só: mescla com o que está logo atrás)'],['Shift+H / Shift+V','espelhar na horizontal / vertical'],['Régua (barra de cima)','arraste para criar uma guia'],['Ctrl+] / Ctrl+[','avançar / recuar um passo (passa pela camada que encosta)'],['Ctrl+Shift+] / Ctrl+Shift+[','frente de tudo / atrás de tudo'],['Delete','excluir'],
     ['Ctrl+roda','zoom'],['Espaço+arrastar','mover a vista'],['Esc','limpar seleção'],['Ctrl+S','baixar o projeto (.json); o salvamento neste navegador é automático'],
-    ['No celular','Ferramentas e Inspetor ficam na barra de baixo; um dedo no vazio move a vista, dois dedos dão zoom, toque duplo no texto edita']];
+    ['No celular','Ferramentas e Inspetor ficam na barra de baixo; arrastar um dedo move a vista, um toque seleciona e aí dá para arrastar o elemento, dois dedos dão zoom, toque duplo no texto edita']];
   $('#mbox').innerHTML = `<div class="mtopo"><b>Atalhos</b><button data-act="close">Fechar</button></div>
     <table>${k.map(([a, b]) => `<tr><td><kbd>${a}</kbd></td><td>${b}</td></tr>`).join('')}</table>`;
   $('#modal').classList.add('on');
@@ -112,8 +112,8 @@ function showImportar(){
     <div class="escolhas">
       <button class="escolha" data-act="impfile"><b>Do computador</b><span>Um projeto (.json) salvo antes ou uma captura de página</span></button>
       <button class="escolha" data-act="github"><b>Do GitHub</b><span>As páginas .html de um repositório viram telas</span></button>
-      <button class="escolha" data-act="capture"><b>Por link</b><span>Cole o endereço de uma página publicada; serve também para sites montados com JavaScript</span></button>
-      <button class="escolha" data-act="navegar"><b>Navegar e capturar</b><span>Abra um site, mexa nele e capture a tela do jeito que estiver (no computador)</span></button>
+      <button class="escolha" data-act="capture"><b>Por link</b><span>Cole o endereço de uma página publicada e ela vira uma tela</span></button>
+      <button class="escolha" data-act="navegar"><b>Navegar e capturar</b><span>Para telas que o link não mostra, por exemplo um menu aberto ou um carrinho cheio (no computador)</span></button>
     </div>`;
   $('#modal').classList.add('on');
 }

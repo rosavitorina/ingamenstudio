@@ -365,7 +365,7 @@ caso('animação de SVG não ouve o campo do token nem outro elemento do Studio'
   const limpo = await page.evaluate(() => scr().els[0].p.svg);
   assert.doesNotMatch(limpo, /ghTok/); assert.match(limpo, /begin="0s; click"/, 'tempo e evento do próprio elemento ficam');
   await page.evaluate(() => showGithub());
-  await page.click('#ghTok'); await page.keyboard.type('abc'); await page.waitForTimeout(400);
+  await page.evaluate(() => { document.querySelector('#ghMais').open = true; }); await page.click('#ghTok'); await page.keyboard.type('abc'); await page.waitForTimeout(400);
   assert.deepEqual(pedidos.filter(u => /mal\.exemplo/.test(u)), []);
 });
 

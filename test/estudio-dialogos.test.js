@@ -67,7 +67,7 @@ emCadaTamanho('Por link: mensagem com link longo fica dentro da caixa', async pa
 });
 
 emCadaTamanho('Importar, Exportar e Atalhos cabem na caixa', async page => {
-  for (const abrir of ['showImportar', 'showExport', 'showHelp']) {
+  for (const abrir of ['showImportar', 'showExport', 'showHelp', 'showCapture', 'showNavegar', 'showGithub']) {
     await page.evaluate(f => window[f](), abrir);
     assert.deepEqual(await nadaForaDaCaixa(page, '#mbox'), OK, abrir);
   }
@@ -93,6 +93,15 @@ emCadaTamanho('Imagens que faltam: nomes e caminhos longos ficam dentro da caixa
   assert.deepEqual(await nadaForaDaCaixa(page, '#mbox'), OK);
 });
 
+emCadaTamanho('GitHub: depois da busca, os passos 2 e 3 explicam marcar e escolher como trazer', async page => {
+  await repoComCaminhos(page, ['index.html', 'sobre.html']);
+  await page.evaluate(() => showGithub());
+  await page.fill('#ghRepo', 'dono/site'); await page.click('[data-act=ghlist]'); await page.waitForSelector('.ghrow');
+  assert.deepEqual(await page.$$eval('#mbox .passos h3', h => h.map(x => x.textContent)), ['Escolha o repositório', 'Marque as páginas que você quer', 'Escolha como trazer']);
+  assert.match(await page.textContent('[data-act=ghimport]'), /Cada página marcada vira uma tela/);
+  assert.deepEqual(await nadaForaDaCaixa(page, '#mbox'), OK);
+});
+
 emCadaTamanho('toast com URL sem espaço fica dentro da janela', async page => {
   await page.evaluate(t => toast(t), LONGO);
   const r = await page.evaluate(() => { const t = document.querySelector('#toast'), b = t.getBoundingClientRect();
@@ -101,7 +110,7 @@ emCadaTamanho('toast com URL sem espaço fica dentro da janela', async page => {
 });
 
 emCadaTamanho('o leitor de tela anuncia cada janela pelo título dela', async page => {
-  for (const [abrir, titulo] of [['showGithub', /repositório do GitHub/], ['showCapture', /Importar uma página/], ['showImportar', /^Importar$/], ['showExport', /^Exportar$/]]) {
+  for (const [abrir, titulo] of [['showGithub', /Importar do GitHub/], ['showCapture', /Importar por link/], ['showNavegar', /Navegar e capturar/], ['showImportar', /^Importar$/], ['showExport', /^Exportar$/]]) {
     await page.evaluate(f => window[f](), abrir);
     await page.waitForFunction(t => new RegExp(t).test(document.querySelector('#mbox').getAttribute('aria-label')), titulo.source, { timeout: 3000 });
   }
@@ -110,17 +119,15 @@ emCadaTamanho('o leitor de tela anuncia cada janela pelo título dela', async pa
 emCadaTamanho('cópia revisada: Por link mais direto, e imagens que faltam sem citar o botão GitHub, que saiu', async page => {
   await page.evaluate(() => showCapture());
   const link = await page.textContent('#mbox');
-  assert.doesNotMatch(link, /Imagens que só carregam ao rolar/, 'texto antigo');
-  assert.match(link, /Role a página até o fim antes de capturar/);
   assert.match(link, /\(o resto do Studio roda só no seu aparelho\)/);
-  await page.evaluate(() => { addAt('c:img', 100, 100); byId(sel[0]).p.src = 'imagens/foto.png'; commit(); render(); return avisoImagens(); });
+  await page.evaluate(() => { document.querySelector('#modal').classList.remove('on'); addAt('c:img', 100, 100); byId(sel[0]).p.src = 'imagens/foto.png'; commit(); render(); return avisoImagens(); });
   await page.waitForSelector('#mbox ul.faltam');
   assert.doesNotMatch(await page.innerHTML('#mbox'), /botão <b>GitHub<\/b>/);
   assert.match(await page.textContent('#mbox'), /Importar → Do GitHub/);
 });
 
 emCadaTamanho('os campos do GitHub mostram o placeholder inteiro', async page => {
-  await page.evaluate(() => showGithub());
+  await page.evaluate(() => { showGithub(); document.querySelector('#ghMais').open = true; });
   const cortados = await page.evaluate(() => {
     const ctx = document.createElement('canvas').getContext('2d');
     return ['#ghRepo', '#ghRef', '#ghTok'].map(s => document.querySelector(s)).filter(i => {

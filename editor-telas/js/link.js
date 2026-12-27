@@ -36,7 +36,7 @@ async function linkImportar(){
       let r, d;
       try { r = await fetch(LINK.api, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url, largura }) }); }
       catch { return linkSt('Não deu para falar com o servidor. Confira a internet e tente de novo.'); }
-      try { d = await r.json(); } catch { return linkSt('O servidor não conseguiu terminar essa página. Tente de novo ou use o favorito.'); }
+      try { d = await r.json(); } catch { return linkSt('O servidor não conseguiu terminar essa página. Tente de novo ou use Importar → Navegar e capturar.'); }
       const resto = typeof d.restantes === 'number' ? ' ' + linkFrase(d.restantes) + '.' : '';
       if (r.ok && d.captura && d.captura.editorTelasCaptura) { importCapture(d.captura); linkSt(''); return; }
       if (d.erro === 'fila' && vez < LINK.tentativas) {
@@ -44,12 +44,12 @@ async function linkImportar(){
         continue;
       }
       return linkSt(({
-        limite: 'Você já usou as 10 importações de hoje. O limite volta amanhã; o favorito e o GitHub continuam liberados.',
-        cota: 'O limite diário do servidor acabou. Volta amanhã; o favorito e o GitHub continuam liberados.',
+        limite: 'Você já usou as 10 importações de hoje. O limite volta amanhã; Navegar e capturar e Do GitHub continuam liberados.',
+        cota: 'O limite diário do servidor acabou. Volta amanhã; Navegar e capturar e Do GitHub continuam liberados.',
         fila: 'O servidor está ocupado. Tente de novo em um minuto.' + resto,
         link: 'Esse link não pode ser aberto. Use o endereço público da página, começando com https://.' + resto,
         pagina: 'A página não abriu. Confira o link; páginas com login ou muito lentas não funcionam.' + resto,
-        grande: 'A página é grande demais para importar por link. Tente pelo favorito.' + resto,
+        grande: 'A página é grande demais para importar por link. Tente por Importar → Navegar e capturar.' + resto,
       })[d.erro] || 'Não deu certo desta vez. Tente de novo.' + resto);
     }
   } finally { LINK.ocupado = false; const b = $('#linkBtn'); if (b) b.disabled = false; }

@@ -32,14 +32,14 @@
     <span class="nome" aria-hidden="true">ingamen<span class="st">studio</span></span>
   </a>
   <button data-act="help" class="ib" title="Atalhos (?)" aria-label="Atalhos do teclado"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
-  <button data-act="capture" title="Importar uma página por link ou pelo favorito">Capturar</button>
+  <button data-act="navegar" title="Navegar num site e capturar a tela do jeito que ela estiver">Capturar</button>
   <button data-act="tema" class="ib" title="Tema da interface" aria-label="Tema da interface"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/></svg></button>
   <span class="sep"></span>
   <label class="lay" title="Tamanho da tela (dispositivo)"><span aria-hidden="true">Layout ▾</span><select id="device" aria-label="Layout: dispositivo da tela atual"></select></label>
   <button data-act="rotate" class="ib" title="Retrato/paisagem" aria-label="Alternar retrato e paisagem"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button>
   <span class="grow"></span>
   <button data-act="textos" title="Modo Textos: reescrever os textos de todas as telas, lado a lado com o original (abre em outra aba)">Textos</button>
-  <button data-act="open" title="Importar do computador (projeto ou captura .json) ou do GitHub">Importar</button>
+  <button data-act="open" title="Importar do computador, do GitHub, por link ou navegando num site">Importar</button>
   <button data-act="preview" title="Pré-visualizar a tela atual">Prévia</button>
   <button class="pri" data-act="export" title="Baixar o site (HTML), o projeto (.json) ou a imagem (PNG)">Exportar</button>
   <input type="file" id="fileOpen" accept=".json,application/json" multiple hidden>
@@ -89,9 +89,10 @@
   <div class="mtopo previa-barra">
     <b id="itCaminho"></b>
     <select id="itLargura" aria-label="Largura da tela"><option value="1440">Computador</option><option value="390">Celular</option></select>
-    <button class="pri" data-it="capturar">Capturar este estado</button>
+    <button class="pri" data-it="capturar">Capturar esta tela</button>
     <button data-it="fechar">Fechar</button>
   </div>
+  <p id="itAjuda">Use a página normalmente: clique nos links, abra menus, troque de página. Quando a tela estiver como você quer, clique em <b>Capturar esta tela</b>. Dá para capturar quantas quiser; elas ficam no seu projeto.</p>
   <p id="itStatus" class="hint" role="status" aria-live="polite"></p>
   <div class="previa-vistas"><div class="vista" id="itVista"><div class="involucro"></div></div></div>
 </div>
