@@ -103,6 +103,8 @@ caso('botão baixa com o nome certo', async ({ page }) => {
   await page.click('[data-act="export"]');
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act="dlpng"]')]);
   assert.equal(dl.suggestedFilename(), 'rosa 10x15,5cm.png');
+  await page.waitForFunction(() => !document.querySelector('[data-act=dlpng]').disabled);
+  assert.match(await page.textContent('[data-act=dlpng]'), /^Imprimir ou postar.*Baixar PNG \(tamanho real\)$/, 'o cartão volta inteiro depois de gerar');
 });
 
 caso('sem internet para as fontes, avisa e não baixa', async ({ page }) => {

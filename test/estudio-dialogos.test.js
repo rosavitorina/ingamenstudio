@@ -73,6 +73,17 @@ emCadaTamanho('Importar, Exportar e Atalhos cabem na caixa', async page => {
   }
 });
 
+emCadaTamanho('Exportar: três opções com o arquivo de cada uma, e o código recolhido até alguém abrir', async page => {
+  await page.click('[data-act=export]');
+  assert.deepEqual(await page.$$eval('#mbox .escolha', b => b.map(x => [x.dataset.act, x.querySelector('b').textContent, x.querySelector('small').textContent])), [
+    ['dlhtml', 'Publicar o site', 'Baixar index.html'], ['savejson', 'Continuar depois', 'Baixar projeto (.json)'], ['dlpng', 'Imprimir ou postar', 'Baixar PNG (tamanho real)']]);
+  assert.equal(await page.locator('#code').isVisible(), false);
+  await page.click('#mbox summary');
+  assert.equal(await page.locator('#code').isVisible(), true);
+  assert.equal(await page.locator('[data-act=copycode]').isVisible(), true);
+  assert.deepEqual(await nadaForaDaCaixa(page, '#mbox'), OK);
+});
+
 emCadaTamanho('Imagens que faltam: nomes e caminhos longos ficam dentro da caixa', async page => {
   await page.evaluate(() => {
     const S = scr(); for (let i = 0; i < 3; i++) { addAt('c:img', 100, 100 + i * 60); byId(sel[0]).p.src = `imagens/${'subpasta-longa/'.repeat(6)}foto-${'x'.repeat(80)}-${i}.png`; }
@@ -90,7 +101,7 @@ emCadaTamanho('toast com URL sem espaço fica dentro da janela', async page => {
 });
 
 emCadaTamanho('o leitor de tela anuncia cada janela pelo título dela', async page => {
-  for (const [abrir, titulo] of [['showGithub', /repositório do GitHub/], ['showCapture', /Importar uma página/], ['showImportar', /^Importar$/], ['showExport', /^Exportar HTML/]]) {
+  for (const [abrir, titulo] of [['showGithub', /repositório do GitHub/], ['showCapture', /Importar uma página/], ['showImportar', /^Importar$/], ['showExport', /^Exportar$/]]) {
     await page.evaluate(f => window[f](), abrir);
     await page.waitForFunction(t => new RegExp(t).test(document.querySelector('#mbox').getAttribute('aria-label')), titulo.source, { timeout: 3000 });
   }
