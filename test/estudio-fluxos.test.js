@@ -146,7 +146,7 @@ caso('atalhos (?) e Capturar abrem seus painéis', async ({ page }) => {
   await page.keyboard.press('?');
   assert.match(await page.textContent('#mbox'), /Atalhos/);
   await page.keyboard.press('Escape');
-  await page.click('[data-act="capture"]');
+  await page.click('#top [data-act="navegar"]');
   assert.match(await page.textContent('#mbox'), /CAPTURAR/);
 });
 

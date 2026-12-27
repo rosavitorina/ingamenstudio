@@ -20,14 +20,15 @@ async function simular(page, { restantes = 10, respostas = [] } = {}) {
   });
   return pedidos;
 }
+const abrirPorLink = async page => { await page.click('#top [data-act=open]'); await page.click('#mbox [data-act=capture]'); };
 async function comEstudio(opcoes, fn) {
   const ctx = await abrirEstudio();
   try {
     const pedidos = await simular(ctx.page, opcoes);
-    if (opcoes.arquivo) { await ctx.page.click('[data-act="capture"]'); await fn({ ...ctx, pedidos }); assert.deepEqual(ctx.erros, []); return; }
+    if (opcoes.arquivo) { await abrirPorLink(ctx.page); await fn({ ...ctx, pedidos }); assert.deepEqual(ctx.erros, []); return; }
     // o teste abre o estúdio como arquivo; aponta para um servidor simulado e faz a espera da fila andar rápido
     await ctx.page.evaluate(() => { LINK.api = 'https://site.teste/api/importar'; LINK.passo = 5; });
-    await ctx.page.click('[data-act="capture"]');
+    await abrirPorLink(ctx.page);
     await fn({ ...ctx, pedidos });
     assert.deepEqual(ctx.erros, []);
   } finally { await ctx.browser.close(); }
@@ -37,17 +38,22 @@ const importar = async (page, link, largura) => { await page.fill('#linkUrl', li
 
 test('a janela mostra quantas importações restam hoje', () => comEstudio({ restantes: 7 }, async ({ page }) => {
   await page.waitForFunction(() => /7 importações restantes hoje/.test(document.querySelector('#linkResto').textContent));
-  assert.match(await page.textContent('#mbox'), /Por link/); assert.match(await page.textContent('#mbox'), /Navegar e capturar/);
+  assert.match(await page.textContent('#mbox'), /Importar por link/);
+  assert.equal(await page.locator('#bmLink').count(), 0, 'o favorito fica só em Navegar e capturar');
 }));
 
 test('favorito: o nome arrastado é "✿ CAPTURAR", com a marca sem fundo e na cor do texto', () => comEstudio({}, async ({ page }) => {
+  await page.evaluate(() => showNavegar());
   const b = await page.$eval('#bmLink', a => ({ nome: a.innerText.replace(/\s+/g, ' ').trim(), href: a.href.slice(0, 11), svg: !!a.querySelector('svg'), rect: !!a.querySelector('svg rect'), cor: getComputedStyle(a.querySelector('svg g')).fill, texto: getComputedStyle(a).color, flor: a.querySelector('.bm-flor').getBoundingClientRect().width }));
   assert.deepEqual(b, { nome: '✿ CAPTURAR', href: 'javascript:', svg: true, rect: false, cor: b.texto, texto: 'rgb(26, 18, 22)', flor: 0 });
 }));
 
-test('Importar → Navegar e capturar abre a janela já nos passos do favorito', () => comEstudio({}, async ({ page }) => {
+test('Importar → Navegar e capturar tem janela própria, sem o importar por link, e começa pelo título', () => comEstudio({}, async ({ page }) => {
   await page.click('#mbox [data-act=close]'); await page.click('#top [data-act=open]'); await page.click('#mbox [data-act=navegar]');
-  await page.waitForFunction(() => document.activeElement.id === 'navegarCap', null, { timeout: 2000 });
+  await page.waitForFunction(() => document.activeElement.hasAttribute('data-foco'), null, { timeout: 2000 });
+  assert.equal(await page.locator('#linkUrl').count(), 0);
+  assert.deepEqual(await page.$$eval('#mbox .passos h3', h => h.map(x => x.textContent)), ['Guarde o botão nos favoritos', 'Abra o site e deixe a tela como você quer', 'Clique em CAPTURAR nos favoritos', 'Volte aqui e traga a captura']);
+  assert.match(await page.textContent('#mbox'), /Por exemplo: com um menu aberto/);
   const [t, m] = await page.evaluate(() => [document.querySelector('#bmLink').getBoundingClientRect(), document.querySelector('#mbox').getBoundingClientRect()].map(r => ({ y: r.y, b: r.bottom })));
   assert.ok(t.y >= m.y && t.b <= m.b, 'o botão CAPTURAR está à vista');
 }));
@@ -143,7 +149,7 @@ test('duas páginas do mesmo site importadas por link: o link da primeira liga c
   const el = href => ({ kind: 'text', tag: 'a', name: 'Preços', x: 10, y: 10, w: 100, h: 20, p: { text: 'Preços', href } });
   await comEstudio({ respostas: [[200, cap('https://site.teste/', [el('/precos')])], [200, cap('https://site.teste/precos', [el('/')])]] }, async ({ page }) => {
     await importar(page, 'https://site.teste/'); await page.waitForFunction(() => project.screens.some(s => s.origem?.url === 'https://site.teste/'));
-    await page.click('#top [data-act="capture"]'); await importar(page, 'https://site.teste/precos');
+    await abrirPorLink(page); await importar(page, 'https://site.teste/precos');
     await page.waitForFunction(() => project.screens.some(s => s.origem?.url === 'https://site.teste/precos'));
     const r = await page.evaluate(() => { const a = project.screens.find(s => s.origem?.url === 'https://site.teste/'), b = project.screens.find(s => s.origem?.url === 'https://site.teste/precos');
       return { ab: a.els[0].p.link === b.id, ba: b.els[0].p.link === a.id }; });

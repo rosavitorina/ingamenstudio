@@ -245,6 +245,7 @@ function capturaParaTela(data, nome){
     return limparElemento({id: uid(), name: String(e.name || e.kind).slice(0, 60), kind: e.kind, tag: /^[a-z][a-z0-9]*$/.test(e.tag) ? e.tag : 'div',
       x: +e.x || 0, y: +e.y || 0, w: +e.w || 1, h: +e.h || 1, hidden: false, locked: false, p});
   });
+  if (Array.isArray(data.perdidas)) PERDIDAS.set(scr2, data.perdidas.filter(u => typeof u === 'string' && u.length <= VINCULO_MAX).slice(0, 50));
   if (data.limite) scr2.limite = true;   // a página tinha mais elementos do que a captura guarda
   // vínculo nunca vem pronto de fora (uma captura forjada não chega ligada nem marcada como escolha à mão), nem nas peças
   comPecas(scr2.els).forEach(e => { e.p.link = ''; delete e.p.linkManual; delete e.p.linkSem; });
@@ -270,31 +271,42 @@ function importCapture(data){
 // A marca numa cor só (a do texto), sem fundo
 const MARCA_TINTA = `<svg viewBox="2 1 44 44" aria-hidden="true" focusable="false"><path d="M5 15H20M5 37H39M11 9V43M33 29V43" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/><g transform="translate(33 15)" fill="currentColor"><path transform="rotate(0)" d="M0-2 L-2.9-6.6 0-12 2.9-6.6Z"/><path transform="rotate(60)" d="M0-2 L-2.9-6.6 0-12 2.9-6.6Z"/><path transform="rotate(120)" d="M0-2 L-2.9-6.6 0-12 2.9-6.6Z"/><path transform="rotate(180)" d="M0-2 L-2.9-6.6 0-12 2.9-6.6Z"/><path transform="rotate(240)" d="M0-2 L-2.9-6.6 0-12 2.9-6.6Z"/><path transform="rotate(300)" d="M0-2 L-2.9-6.6 0-12 2.9-6.6Z"/></g></svg>`;
 function showCapture(){
-  const href = 'javascript:' + encodeURIComponent('(' + capturaPagina.toString() + ')()');
-  $('#mbox').innerHTML = `<div class="mtopo"><b>Importar uma página</b><button data-act="close">Fechar</button></div>
-    <b>Por link</b>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="linkUrl" type="url" inputmode="url" placeholder="https://site.com/pagina" aria-label="Link da página" aria-describedby="linkResto" autocomplete="off" spellcheck="false" autocapitalize="off" style="flex:1 1 200px;width:auto;min-width:0">
-      <select id="linkLarg" aria-label="Largura da tela" style="flex:0 0 auto;width:auto"><option value="1280">Computador</option><option value="390">Celular</option></select>
+  $('#mbox').innerHTML = `<div class="mtopo"><b>Importar por link</b><button data-act="close">Fechar</button></div>
+    <p class="lead">Cole o endereço de uma página publicada. O Studio abre a página e traz o que aparece nela como uma tela para editar.</p>
+    <div class="linha"><label class="campo cresce"><span>Endereço da página</span><input id="linkUrl" type="url" inputmode="url" placeholder="https://site.com/pagina" aria-describedby="linkResto" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
+      <label class="campo"><span>Tamanho da tela</span><select id="linkLarg"><option value="1280">Computador</option><option value="390">Celular</option></select></label>
       <button class="pri" id="linkBtn" data-act="implink">Importar</button></div>
     <div id="linkResto" class="hint" role="status" aria-live="polite"></div>
-    <b id="navegarCap" tabindex="-1">Navegar e capturar, no computador</b>
-    <p class="hint">Para telas que o link não alcança: um menu aberto, outra aba, um carrinho cheio.</p>
-    <ol>
-      <li>Arraste este botão para a barra de favoritos (Ctrl+Shift+B mostra a barra): <a class="bm" id="bmLink" href="${href}">${MARCA_TINTA}<span class="bm-flor">✿ </span>CAPTURAR</a></li>
-      <li>Abra o site, navegue até a tela ficar do jeito que você quer e clique no favorito.</li>
-      <li>Ele baixa um <code>captura-….json</code> e copia o conteúdo. Importe aqui:</li>
-    </ol>
-    <div style="display:flex;gap:8px"><button class="pri" data-act="impfile">Importar arquivo de captura</button></div>
-    <textarea id="capPaste" placeholder="…ou cole aqui (Ctrl+V) o que o favorito copiou" style="min-height:90px"></textarea>
-    <div><button data-act="imppaste">Importar colado</button></div>
-    <p class="hint">Projeto no GitHub, só com HTML, CSS e JavaScript? Dá para navegar nele aqui dentro: Importar → Do GitHub → Navegar e capturar.</p>
-    <p class="hint">A captura é uma “foto” editável: posições fixas, sem o layout responsivo e sem o JavaScript da página. Role a página até o fim antes de capturar, senão imagens que carregam ao rolar podem vir vazias. O importar por link abre a página num navegador do servidor do Studio (o resto do Studio roda só no seu aparelho), não entra em páginas com login e tem limite de 10 por dia.</p>`;
-  $('#bmLink').onclick = e => { e.preventDefault(); toast('Arraste o botão para a barra de favoritos — não clique aqui.'); };
+    <h3>Bom saber</h3>
+    <ul class="notas">
+      <li>Funciona com páginas abertas a todos. Páginas com login não entram.</li>
+      <li>São até 10 importações por dia, porque a página é aberta num navegador do servidor do Studio (o resto do Studio roda só no seu aparelho).</li>
+      <li>A tela vem como uma “foto” editável: você muda textos, cores e posições, mas o JavaScript da página não vem.</li>
+    </ul>`;
   $('#linkUrl').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); linkImportar(); } });
   linkRestantes();
   $('#modal').classList.add('on');
 }
 function showNavegar(){
-  showCapture();
-  setTimeout(() => { const t = $('#navegarCap'); t?.scrollIntoView({block: 'start'}); t?.focus({preventScroll: true}); });   // depois do foco automático da janela (acessibilidade.js)
+  const href = 'javascript:' + encodeURIComponent('(' + capturaPagina.toString() + ')()');
+  $('#mbox').innerHTML = `<div class="mtopo"><b data-foco tabindex="-1">Navegar e capturar</b><button data-act="close">Fechar</button></div>
+    <p class="lead">Traga uma tela do jeito que ela estiver na hora. Por exemplo: com um menu aberto, em outra aba ou com o carrinho cheio. Funciona no computador.</p>
+    <ol class="passos">
+      <li><h3>Guarde o botão nos favoritos</h3>
+        <p>Só na primeira vez: arraste o botão abaixo para a barra de favoritos do navegador.</p>
+        <a class="bm" id="bmLink" href="${href}">${MARCA_TINTA}<span class="bm-flor">✿ </span>CAPTURAR</a>
+        <p class="hint">A barra não aparece? Aperte Ctrl+Shift+B (no Mac, ⌘+Shift+B).</p></li>
+      <li><h3>Abra o site e deixe a tela como você quer</h3>
+        <p>Clique, abra menus, troque de aba. Role a página até o fim antes de capturar, para as imagens carregarem.</p></li>
+      <li><h3>Clique em CAPTURAR nos favoritos</h3>
+        <p>O navegador baixa um arquivo com nome <code>captura-….json</code> e também copia o conteúdo dele.</p></li>
+      <li><h3>Volte aqui e traga a captura</h3>
+        <p>Escolha o arquivo que foi baixado:</p>
+        <button class="pri" data-act="impfile">Escolher o arquivo da captura</button>
+        <label class="campo"><span>Ou cole aqui (Ctrl+V) o que foi copiado</span><textarea id="capPaste" class="curta"></textarea></label>
+        <button data-act="imppaste">Importar o que colei</button></li>
+    </ol>
+    <p class="hint">A tela vem como uma “foto” editável: você muda textos, cores e posições, mas o JavaScript da página não vem.</p>`;
+  $('#bmLink').onclick = e => { e.preventDefault(); toast('Arraste o botão para a barra de favoritos — não clique aqui.'); };
+  $('#modal').classList.add('on');
 }

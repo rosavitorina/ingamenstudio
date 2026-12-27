@@ -43,7 +43,8 @@ function elemAt(e){
   return lista[0] || null;
 }
 
-// Toque (celular/tablet): um dedo no vazio move a vista; dois dedos dão zoom (pinça) e movem a vista; toque duplo no texto edita
+// Toque (celular/tablet): um dedo move a vista, também em cima dos elementos (página importada é cheia deles);
+// um toque seleciona e aí arrastar move o elemento; dois dedos dão zoom (pinça) e movem a vista; toque duplo no texto edita
 const toques = new Map();
 let ultimoToque = {id: null, t: 0};
 function pinca(){ const [a, b] = [...toques.values()]; return {d: Math.hypot(a.x - b.x, a.y - b.y) || 1, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2}; }
@@ -81,6 +82,10 @@ vp.addEventListener('pointerdown', e => {
     if (ultimoToque.id === el.id && agora - ultimoToque.t < 400 && node) { ultimoToque = {id: null, t: 0}; e.preventDefault(); return editarTexto(node, el); }
     ultimoToque = {id: el.id, t: agora};
   }
+  if (e.pointerType === 'touch' && el && (el.locked || !sel.includes(el.id))) {
+    drag = {mode:'pan', sx:e.clientX, sy:e.clientY, sl:vp.scrollLeft, st:vp.scrollTop, toque: el, moved: false};
+    e.preventDefault(); return;
+  }
   if (el && el.locked) {   // trancado: o clique seleciona, mas arrastar não move (vira seleção em área)
     drag = {mode:'marq', start:pt(e), base: e.shiftKey ? [...sel] : [], hit: el, shift: e.shiftKey, moved:false};
     if (!e.shiftKey) { sel = []; afterSel(); }
@@ -116,13 +121,17 @@ addEventListener('pointermove', e => {
     vp.scrollLeft += r2.left + px * zoom - q.x; vp.scrollTop += r2.top + py * zoom - q.y;
     Object.assign(drag, q); return;
   }
-  if (drag.mode === 'pan') { vp.scrollLeft = drag.sl - (e.clientX - drag.sx); vp.scrollTop = drag.st - (e.clientY - drag.sy); return; }
+  if (drag.mode === 'pan') {
+    if (drag.toque && !drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 8) return;   // o dedo treme: ainda é um toque
+    drag.moved = true; ultimoToque = {id: null, t: 0};   // rolar ou mover não conta como o primeiro de um toque duplo
+    vp.scrollLeft = drag.sl - (e.clientX - drag.sx); vp.scrollTop = drag.st - (e.clientY - drag.sy); return;
+  }
   const p = pt(e), S = scr();
   if (drag.mode === 'guide') { drag.g.pos = Math.round(drag.o === 'h' ? p.y : p.x); drawOverlay(); return; }
   let dx = p.x - drag.start.x, dy = p.y - drag.start.y;
   if (drag.mode === 'move') {
     if (!drag.moved && Math.hypot(dx, dy) < 3 / zoom) return;
-    drag.moved = true;
+    drag.moved = true; ultimoToque = {id: null, t: 0};
     const b0 = bbox(drag.orig.map(o => o.r)), guides = [];
     // Guias inteligentes: bordas e centros da tela e dos outros elementos
     const others = S.els.filter(x => !x.hidden && !sel.includes(x.id));
@@ -199,6 +208,7 @@ function soltarPonteiro(e){
   toques.delete(e.pointerId);
   if (!drag) return;
   const d = drag; drag = null; document.body.classList.remove('panning');
+  if (d.mode === 'pan' && d.toque && !d.moved && e.type === 'pointerup') { sel = groupIds(d.toque); afterSel(); }
   if (d.mode === 'guide') {   // soltar fora da tela (na régua) apaga a guia
     const S = scr(), lim = d.o === 'h' ? S.h : S.w;
     if (d.g.pos < 0 || d.g.pos > lim) S.guides = guidesOf(S).filter(g => g !== d.g);

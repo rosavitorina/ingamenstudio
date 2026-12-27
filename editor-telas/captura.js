@@ -157,11 +157,16 @@ function capturaPagina(opts){
   function place(o, el, r, rot){ Object.assign(o, geo(el, r, rot)); if (rot) o.p.rot = rot; push(o); }
   const lineH = cs => cs.lineHeight === 'normal' ? parseFloat(cs.fontSize) * 1.2 : parseFloat(cs.lineHeight);
   // ::before/::after que cobrem o elemento inteiro (padrões de fundo, sobreposições)
+  const perdidas = new Set();   // imagens de ::before/::after que não dá para posicionar: o Studio avisa que faltaram
+  const temPseudo = ps => ps.content && ps.content !== 'none' && ps.display !== 'none' && +ps.opacity !== 0;
+  const cobre = ps => (ps.position === 'absolute' || ps.position === 'fixed') && [ps.top, ps.left, ps.right, ps.bottom].every(v => v === '0px');
   function pseudo(el, r, rot, which){
     const ps = getComputedStyle(el, which);
-    if (!ps.content || ps.content === 'none' || ps.display === 'none' || +ps.opacity === 0) return;
-    if (ps.position !== 'absolute' && ps.position !== 'fixed') return;
-    if (![ps.top, ps.left, ps.right, ps.bottom].every(v => v === '0px')) return;
+    if (!temPseudo(ps)) return;
+    if (!cobre(ps)) {
+      if (parseFloat(ps.width) > .5 && parseFloat(ps.height) > .5 && ps.visibility !== 'hidden') for (const m of ps.backgroundImage.matchAll(/url\((["']?)([^"')]+)\1\)/g)) if (!/^data:/.test(m[2])) perdidas.add(m[2]);
+      return;
+    }
     const d = deco(ps, r);
     if (d.has) place({kind: 'box', tag: 'div', name: el.tagName.toLowerCase() + ' ' + which, p: d.p}, el, r, rot);
   }
@@ -188,7 +193,7 @@ function capturaPagina(opts){
       if (tag === 'IMG') src = el.currentSrc || el.src; else if (tag === 'VIDEO') src = el.poster || '';
       else try { src = el.toDataURL('image/webp', .8); } catch (e) {}
       const d = deco(cs, r);
-      place({kind: 'image', tag: 'div', name: 'imagem' + (el.alt ? ' · ' + el.alt.slice(0, 28) : ''),
+      place({kind: 'image', tag: 'div', name: (tag === 'VIDEO' ? 'vídeo' : 'imagem') + (el.alt ? ' · ' + el.alt.slice(0, 28) : ''),
         p: Object.assign(d.p, {src, fit: ['cover', 'contain'].includes(cs.objectFit) ? cs.objectFit : 'fill'})}, el, r, rot);
       return;
     }
@@ -299,6 +304,15 @@ function capturaPagina(opts){
 
   const page = {l: -sx, t: -sy, r: W - sx, b: H - sy};
   for (const ch of document.body.children) walk(ch, page, false, 0, 1, [], +getComputedStyle(document.body).opacity || 1);
+  // Papel de parede em html::before ou body::before (LoLdle): fica fora dos elementos que walk() percorre. Preso na
+  // janela (fixed), ele aparece na página toda, então cobre a altura inteira da tela.
+  for (const e of [de, document.body]) for (const which of ['::before', '::after']) {
+    const ps = getComputedStyle(e, which); if (!temPseudo(ps) || !cobre(ps)) continue;
+    const alto = ps.position === 'fixed' ? H : Math.min(H, parseFloat(ps.height) || H), d = deco(ps, {left: -sx, top: -sy, width: W, height: alto}); if (!d.has) continue;
+    HREF = ''; K = 1; OPA = 1; ZP = ps.zIndex === 'auto' ? [] : [+ps.zIndex];
+    push({kind: 'box', tag: 'div', name: 'fundo da página', x: 0, y: 0, w: W, h: alto, p: d.p});
+    if (which === '::before' && out[out.length - 1]?.name === 'fundo da página') out[out.length - 1]._i -= 1e6;   // vem antes do conteúdo
+  }
   out.sort(zcmp).forEach(o => { delete o._z; delete o._i; });
   let fill = {type: 'solid', c1: '#ffffff'};
   for (const e of [document.body, de]) { const d = deco(getComputedStyle(e), e.getBoundingClientRect()); if (d.p.fill) { fill = d.p.fill; break; } }
@@ -320,7 +334,7 @@ function capturaPagina(opts){
   }
   for (const sh of document.styleSheets) try { regras(sh.cssRules, sh.href || location.href, 0); } catch (e) {}   // folhas de outro domínio não deixam ler
 
-  const json = JSON.stringify({editorTelasCaptura: 1, url: location.href, base: document.querySelector('base[href]') ? document.baseURI : undefined, fontLinks: [...new Set(fontLinks)], fontFaces, limite: out.length >= MAX, screen: {name: document.title || location.hostname, w: W, h: H, fill, els: out}});
+  const json = JSON.stringify({editorTelasCaptura: 1, url: location.href, base: document.querySelector('base[href]') ? document.baseURI : undefined, fontLinks: [...new Set(fontLinks)], fontFaces, limite: out.length >= MAX, perdidas: [...perdidas].slice(0, 50), screen: {name: document.title || location.hostname, w: W, h: H, fill, els: out}});
   if (opts.baixar === false) return json;
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([json], {type: 'application/json'}));

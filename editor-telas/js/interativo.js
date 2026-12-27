@@ -75,8 +75,9 @@ const textoDaPonte = () => `(${ponteDoProjeto})(${capturaPagina})`;
 function pedirInterativo(){
   const aviso = itEl('ghAviso'); if (!aviso || GH.busy) return;
   if (!aviso.firstChild) {
-    aviso.innerHTML = `<p>Isto roda o JavaScript do repositório no seu navegador, num espaço separado do Studio: ele não vê seus projetos, seu token nem seus dados. Ele ainda pode tentar abrir endereços da internet e levar junto o conteúdo desta página. Só abra código em que você confia.</p>
-      <label class="g" style="display:flex;gap:6px"><input type="checkbox" id="ghEntendi"> Entendi, pode rodar</label>
+    aviso.innerHTML = `<h4>Antes de abrir</h4>
+      <p>Isto roda o JavaScript do repositório no seu navegador, num espaço separado do Studio: ele não vê seus projetos, seu token nem seus dados. Ele ainda pode tentar abrir endereços da internet e levar junto o conteúdo desta página. Só abra código em que você confia.</p>
+      <label class="g marca"><input type="checkbox" id="ghEntendi"> Entendi, pode rodar</label>
       <div style="margin-top:10px"><button class="pri" data-act="ghabrir" disabled style="max-width:100%;overflow-wrap:anywhere;white-space:normal">Abrir</button></div>`;
     itEl('ghEntendi').onchange = e => { aviso.querySelector('[data-act=ghabrir]').disabled = !e.target.checked; };
     // abre uma página só, a primeira marcada: o botão diz qual
@@ -203,6 +204,7 @@ async function capturarInterativo(){
   commit();
   itStatus(s.limite ? 'A página tem mais elementos do que a captura guarda (3000); o fim dela pode faltar.' : '');
   toast(`Tela "${s.name}" adicionada`);
+  conferirTela(s).then(l => { if (l.length && INTERATIVO.frame === frame) itStatus(`Não veio nesta tela: ${l.map(fraseFalta).join(' ')}`); });
   return s;
 }
 

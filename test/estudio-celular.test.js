@@ -40,7 +40,19 @@ test('estúdio no celular: gavetas, alvos de toque, mover, arrastar a vista, pin
 
     const x0 = await page.evaluate(() => scr().els[0].x), c = await centro();
     await arrasta([c], [[c[0] + 40, c[1] + 30]]);
-    assert.ok(await page.evaluate(() => scr().els[0].x) - x0 > 20, 'um dedo sobre o elemento move o elemento');
+    assert.ok(await page.evaluate(() => scr().els[0].x) - x0 > 20, 'um dedo sobre o elemento já selecionado move o elemento');
+
+    // página importada é cheia de elementos: arrastar por cima de um que não está selecionado rola a vista
+    await page.evaluate(() => { sel = []; afterSel(); setZoom(2); });
+    const solto = await page.evaluate(() => ({ x: scr().els[0].x, y: scr().els[0].y })), ini = await page.evaluate(() => { const n = $('#els .el').getBoundingClientRect(), v = vp.getBoundingClientRect(); vp.scrollLeft += n.left + n.width / 2 - v.left - 195; vp.scrollTop += n.top + n.height / 2 - v.top - 300; return [vp.scrollLeft, vp.scrollTop]; });
+    const m = await centro();
+    await arrasta([m], [[m[0], m[1] - 60]]);
+    assert.deepEqual(await page.evaluate(() => ({ x: scr().els[0].x, y: scr().els[0].y })), solto, 'o elemento não sai do lugar');
+    const fim = await page.evaluate(() => [vp.scrollTop, vp.scrollHeight - vp.clientHeight, zoom]);
+    assert.ok(fim[0] - ini[1] > 30, `a vista rola: ${JSON.stringify({ ini, fim, m })}`); assert.equal(await page.evaluate(() => sel.length), 0);
+    const q = await centro(); await T('touchStart', [q]); await T('touchEnd', []);
+    assert.equal(await page.evaluate(() => sel[0] === scr().els[0].id), true, 'um toque seleciona');
+    await page.waitForTimeout(450);   // passa o tempo do toque duplo
 
     await page.evaluate(() => setZoom(2));
     await arrasta([[60, 150]], [[20, 110]]);

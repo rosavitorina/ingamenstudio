@@ -23,7 +23,8 @@ test('imagens: avisa as que não vieram e busca na pasta do repositório pelo ca
       { kind: 'box', x: 0, y: 0, w: 50, h: 50, p: { fill: { type: 'raw', css: 'url("http://localhost:8080/web/logo.png") center / cover' } } }] } }));
     assert.deepEqual((await page.evaluate(() => imagensFaltando())).sort(),
       ['assets/logo.png', 'file:///C:/dev/app/web/assets/sky/rock.png', 'http://localhost:8080/web/logo.png'].sort(), 'https de fora não conta');
-    assert.match(await page.innerText('#mbox'), /3 imagem\(ns\) não vieram junto/);
+    await page.waitForSelector('#mbox .falta', { timeout: 12000 });   // a conferência das imagens de fora espera a rede
+    assert.match(await page.innerText('#mbox'), /3 imagens ficaram no projeto original/);
     const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.click('#mbox [data-act=imgpasta]')]);
     await fc.setFiles(pasta);
     await page.waitForFunction(() => !imagensFaltando().length);

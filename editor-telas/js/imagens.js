@@ -75,15 +75,43 @@ function escolherPasta(){
   i.onchange = () => { $('#modal').classList.remove('on'); pastaRepo = [...i.files]; buscarNaPasta(pastaRepo); i.remove(); };
   document.body.appendChild(i); i.click();
 }
+/* O que não veio numa tela importada, para avisar a pessoa em vez de deixar um buraco sem explicação:
+   local = arquivo do projeto original; bloqueada = o site não deixa usar a imagem aqui (ou ela saiu do ar);
+   vazia = vídeo sem capa, desenho protegido ou imagem que ainda não tinha carregado; janela = iframe */
+const abreImagem = (u, ms = 8000) => new Promise(ok => { const i = new Image(), t = setTimeout(() => ok(null), ms); i.onload = () => { clearTimeout(t); ok(true); }; i.onerror = () => { clearTimeout(t); ok(false); }; i.src = u; });
+const PERDIDAS = new WeakMap();   // tela -> imagens que a captura não soube trazer; só serve ao aviso, não vai para o projeto salvo
+async function conferirTela(S){
+  const els = comPecas(S.els), out = [], junta = (tipo, itens) => { if (itens.length) out.push({tipo, itens}); };
+  const urls = [...new Set([...els.flatMap(urlsDe), ...[...String(S.fill?.css || '').matchAll(RE_URL_CSS)].map(m => m[2])])];
+  junta('local', imagensFaltando(S));
+  const rede = urls.filter(u => /^https?:/i.test(u) && !ehLocal(u)), abriu = await Promise.all(rede.map(u => abreImagem(u)));
+  junta('bloqueada', rede.filter((_, i) => abriu[i] === false));   // demorou (null) não é o mesmo que falhar: não acusa
+  junta('enfeite', PERDIDAS.get(S) || []);
+  junta('vazia', els.filter(e => e.kind === 'image' && !e.p.src).map(e => e.name));
+  junta('janela', els.filter(e => /^iframe \(não capturado\)/.test(e.name)).map(e => e.name));
+  return out;
+}
+const FALTAS = {
+  local: ['imagem ficou no projeto original', 'imagens ficaram no projeto original', 'O endereço delas só funciona junto dos arquivos do site.'],
+  bloqueada: ['imagem não abriu', 'imagens não abriram', 'O site de origem não deixa usar a imagem fora dele, ou ela saiu do ar.'],
+  enfeite: ['imagem de enfeite ficou de fora', 'imagens de enfeite ficaram de fora', 'O site desenha isso pelo CSS, de um jeito que a captura ainda não sabe trazer.'],
+  vazia: ['imagem ou vídeo veio vazio', 'imagens ou vídeos vieram vazios', 'Pode ser um vídeo sem capa ou uma imagem que ainda não tinha carregado.'],
+  janela: ['conteúdo de outro site não veio', 'conteúdos de outros sites não vieram', 'Por exemplo: um mapa, um vídeo incorporado ou um anúncio. No lugar ficou uma caixa cinza.'],
+};
+const contaFalta = ({tipo, itens}) => `${itens.length} ${FALTAS[tipo][itens.length === 1 ? 0 : 1]}`;
+const fraseFalta = f => `${contaFalta(f)}${['local', 'bloqueada', 'enfeite'].includes(f.tipo) ? ` (${f.itens.slice(0, 3).map(nomeArq).join(', ')}${f.itens.length > 3 ? '…' : ''})` : ''}. ${FALTAS[f.tipo][2]}`;
 async function avisoImagens(){
   if (pastaRepo && imagensFaltando().length) await buscarNaPasta(pastaRepo, true);   // tenta antes na pasta já escolhida
-  const falta = imagensFaltando(); if (!falta.length) return false;
-  $('#mbox').innerHTML = `<div class="mtopo"><b>${falta.length} imagem(ns) não vieram junto</b><button data-act="close">Fechar</button></div>
-    <p>A tela foi importada, mas estas imagens ficaram apontando para arquivos do projeto original. Sem eles, elas não aparecem aqui${falta.some(u => /^file:/i.test(u)) ? ' (ou só aparecem neste computador)' : ''} nem no HTML exportado:</p>
-    <ul class="faltam">${falta.slice(0, 12).map(u => `<li><code>${esc(nomeArq(u))}</code> <small>${esc(partesDe(u).slice(-4, -1).join('/'))}</small></li>`).join('')}${falta.length > 12 ? `<li>… e mais ${falta.length - 12}</li>` : ''}</ul>
-    <p>Se você tem o repositório no computador, escolha a pasta dele: o estúdio acha cada imagem pelo caminho e guarda dentro do projeto. Se ainda não tem, baixe o repositório (ou use <b>Importar → Do GitHub</b>) e volte aqui.</p>
-    <div style="display:flex;gap:8px"><button class="pri" data-act="imgpasta">Escolher a pasta do repositório</button><button data-act="close">Agora não</button></div>
-    <p class="hint">Dá para fazer isso depois: com nada selecionado, o painel da tela mostra o aviso e o mesmo botão.</p>`;
+  const S = scr(), l = await conferirTela(S); if (!l.length) return false;
+  // a conferência leva alguns segundos: se a pessoa já abriu outra janela ou outra tela, avisa sem tomar a frente
+  if (scr() !== S || $('#modal').classList.contains('on')) { toast(`Em “${S.name}”: ${l.map(contaFalta).join('; ')}.`); return true; }
+  const local = l.find(x => x.tipo === 'local'), nomes = x => ['local', 'bloqueada', 'enfeite'].includes(x.tipo);
+  $('#mbox').innerHTML = `<div class="mtopo"><b data-foco tabindex="-1">A tela veio, mas faltou alguma coisa</b><button data-act="close">Fechar</button></div>
+    <p class="lead">O resto da página está pronto para editar. Isto não deu para trazer:</p>
+    ${l.map(x => `<section class="falta"><h3>${contaFalta(x)}</h3><p>${FALTAS[x.tipo][2]}</p>${nomes(x) ? `<ul class="faltam">${x.itens.slice(0, 12).map(u => `<li><code>${esc(nomeArq(u))}</code> <small>${esc(partesDe(u).slice(-4, -1).join('/'))}</small></li>`).join('')}${x.itens.length > 12 ? `<li>… e mais ${x.itens.length - 12}</li>` : ''}</ul>` : ''}
+      ${x.tipo === 'local' ? `<p>Tem a pasta do site no computador? Escolha a pasta e o Studio acha cada imagem. Se o site está no GitHub, também dá para usar <b>Importar → Do GitHub</b>.</p><button class="pri" data-act="imgpasta">Escolher a pasta do site</button>` : ''}</section>`).join('')}
+    ${l.some(x => ['bloqueada', 'vazia'].includes(x.tipo)) ? '<p>Para pôr uma imagem no lugar: clique no espaço dela na tela e, no Inspetor, use <b>Enviar do computador</b>.</p>' : ''}
+    <div><button data-act="close">Entendi</button></div>${local ? '\n    <p class="hint">Dá para escolher a pasta depois: com nada selecionado, o Inspetor mostra o mesmo botão.</p>' : ''}`;
   $('#modal').classList.add('on');
   return true;
 }

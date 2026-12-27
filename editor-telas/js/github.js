@@ -294,15 +294,21 @@ const ghSt = t => { const e = $('#ghStatus'); if (e) e.innerHTML = t; };
 function showGithub(){
   let lembrado = ''; try { lembrado = localStorage.getItem(GH.tokKey) || ''; } catch {}
   const u = GH.ultimo || {};
-  $('#mbox').innerHTML = `<div class="mtopo"><b>Importar telas de um repositório do GitHub</b><button data-act="close">Fechar</button></div>
-    <input id="ghRepo" placeholder="dono/repositório ou link do GitHub" aria-label="Repositório (dono/repositorio ou link do GitHub: repositório, branch ou pull request)" aria-describedby="ghStatus" autocomplete="off" spellcheck="false" autocapitalize="off" value="${esc(u.repo || '')}">
-    <div style="display:flex;flex-wrap:wrap;gap:8px"><input id="ghRef" placeholder="Branch (vazio = a principal)" aria-label="Branch" style="flex:1 1 200px;width:auto;min-width:0" autocomplete="off" spellcheck="false" value="${esc(u.ref || '')}">
-      <input id="ghTok" type="password" aria-label="Token de acesso" autocomplete="off" placeholder="Token (só para repositório privado)" style="flex:1 1 200px;width:auto;min-width:0"></div>
-    <label class="g" style="display:flex;gap:6px;color:var(--muted)"><input type="checkbox" id="ghLembrar"${lembrado ? ' checked' : ''}> Lembrar o token neste navegador</label>
-    <div><button class="pri" data-act="ghlist">Buscar páginas</button></div>
-    <div id="ghOut"></div><div id="ghStatus" class="hint" role="status" aria-live="polite"></div>
-    <p class="hint">Vale o link do repositório, de uma branch ou de um pull request. Repositório público não precisa de token. Para um privado, crie um token só para esse repositório, com a permissão <b>Contents: Read-only</b>, em <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" style="color:var(--acc)">github.com/settings/personal-access-tokens</a>. Ele vai só para o GitHub, nunca para o projeto nem para o HTML exportado.</p>
-    <p class="hint">Na importação, o JavaScript das páginas não roda; para usar a página antes de capturar, use <b>Navegar e capturar</b>. Se a tela é montada por React, Vue ou parecido, use <b>Importar → Por link</b> (página publicada) ou o importador de linha de comando.</p>`;
+  $('#mbox').innerHTML = `<div class="mtopo"><b>Importar do GitHub</b><button data-act="close">Fechar</button></div>
+    <p class="lead">Cada página .html do repositório pode virar uma tela para editar.</p>
+    <ol class="passos">
+      <li><h3>Escolha o repositório</h3>
+        <div class="linha"><label class="campo cresce"><span>Link do GitHub ou dono/repositório</span><input id="ghRepo" placeholder="dono/repositorio" aria-describedby="ghStatus" autocomplete="off" spellcheck="false" autocapitalize="off" value="${esc(u.repo || '')}"></label>
+          <button class="pri" data-act="ghlist">Buscar páginas</button></div>
+        <details class="mais" id="ghMais"${lembrado || u.ref ? ' open' : ''}><summary>Repositório privado ou outra branch</summary>
+          <div class="linha"><label class="campo cresce"><span>Branch</span><input id="ghRef" placeholder="Vazio = a principal" autocomplete="off" spellcheck="false" value="${esc(u.ref || '')}"></label>
+            <label class="campo cresce"><span>Token de acesso</span><input id="ghTok" type="password" autocomplete="off" placeholder="Só para repositório privado"></label></div>
+          <label class="g marca"><input type="checkbox" id="ghLembrar"${lembrado ? ' checked' : ''}> Lembrar o token neste navegador</label>
+          <p class="hint">Crie um token só para esse repositório, com a permissão <b>Contents: Read-only</b>, em <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens</a>. Ele vai só para o GitHub, nunca para o projeto nem para o HTML exportado.</p>
+        </details></li>
+    </ol>
+    <div id="ghStatus" class="hint" role="status" aria-live="polite"></div>
+    <div id="ghOut"></div>`;
   $('#ghTok').value = lembrado;   // pela propriedade, não no HTML: um CSS de fora não consegue ler o valor de um atributo
   // prevenção de erro: avisa na hora, enquanto digita, em vez de só depois de clicar
   const rp = $('#ghRepo');
@@ -349,12 +355,20 @@ async function ghListar(){
       .sort((a, b) => (a.p.split('/').length - b.p.split('/').length) || a.p.localeCompare(b.p));
     if (!g.pages.length) { ghSt('Nenhuma página .html neste repositório. Se ele monta as telas com JavaScript, use o importador de linha de comando (<code>node cli/importella.js</code>).'); return; }
     const marcadas = g.pages.slice(0, GH_MAX_PAGINAS);
-    $('#ghOut').innerHTML = `<div class="ghlist">${g.pages.map(({p, size}) =>
+    $('#ghOut').innerHTML = `<ol class="passos" start="2" style="counter-reset:passo 1">
+      <li><h3>Marque as páginas que você quer</h3>
+        <div class="ghlist">${g.pages.map(({p, size}) =>
       `<label class="ghrow"><input type="checkbox" data-p="${esc(p)}"${marcadas.some(m => m.p === p) ? ' checked' : ''}> <span title="${esc(p)}">${esc(p)}</span> <small>${Math.max(1, Math.round(size / 1024))} KB</small></label>`).join('')}</div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px"><button class="pri" data-act="ghimport">Importar marcadas como telas</button>${interativoFalta() ? '' : '<button data-act="ghinterativo">Navegar e capturar…</button>'}</div>
-      ${interativoFalta() ? `<p class="hint">${esc(interativoFalta())}</p>` : '<div id="ghAviso"></div>'}`;
+      </li>
+      <li><h3>Escolha como trazer</h3>
+        <div class="escolhas">
+          <button class="escolha" data-act="ghimport"><b>Importar as marcadas</b><span>Mais rápido. Cada página marcada vira uma tela, do jeito que ela abre, sem o JavaScript</span></button>
+          ${interativoFalta() ? '' : '<button class="escolha" data-act="ghinterativo"><b>Navegar e capturar</b><span>Abre a primeira página marcada aqui dentro, funcionando. Você clica, abre menus e captura cada tela que quiser</span></button>'}
+        </div>
+        ${interativoFalta() ? `<p class="hint">${esc(interativoFalta())}</p>` : '<div id="ghAviso"></div>'}
+        <p class="hint">Site feito com React, Vue ou parecido costuma vir vazio por aqui. Se ele estiver publicado, use Importar → Por link.</p></li></ol>`;
     ghSt(`${g.pages.length} página(s) em <b>${esc(g.o)}/${esc(g.r)}</b> (${esc(g.rotulo || g.ref)})` + (arv.truncated ? '. O repositório é grande demais e a lista pode estar incompleta' : '') + (g.pages.length > GH_MAX_PAGINAS ? `. Só as ${GH_MAX_PAGINAS} primeiras vêm marcadas` : '') + '.');
-  } catch (e) { ghSt(esc(e.message)); }
+  } catch (e) { ghSt(esc(e.message)); if ([401, 403, 404].includes(e.status)) $('#ghMais')?.setAttribute('open', ''); }   // pode ser privado: mostra onde vai o token
   finally { GH.busy = false; }
 }
 async function ghImportar(){
@@ -376,7 +390,7 @@ async function ghImportar(){
             (cap.soJs.length > nao.length ? 'Elas estão na aba Componentes → Imagens do repositório: arraste para a tela onde quiser.' : '') + (nao.length ? ` Não consegui baixar: ${nao.join('; ')}.` : ''));
         }
         if (s && s.els.length && cap.js) {   // veio alguma coisa, mas não a tela que a pessoa vê no navegador
-          const saida = 'Para trazê-la como aparece no navegador, use Importar → Por link: o favorito (abra a página e clique nele) ou, se ela estiver publicada, o link dela. Também serve o importador de linha de comando.';
+          const saida = 'Para trazê-la como aparece no navegador, use Importar → Navegar e capturar ou, se ela estiver publicada, Importar → Por link. Também serve o importador de linha de comando.';
           if (cap.js.estilo) avisos.push(`${p}: o visual desta página vem do Tailwind carregado por um script, que a importação pelo GitHub não roda: ela veio sem o estilo. ${saida}`);
           if (cap.js.peso > GH_JS_PESADO) avisos.push(`${p}: esta página tem muito JavaScript (${Math.round(cap.js.peso / 1000)} KB) e provavelmente monta as telas com ele; a importação pelo GitHub não roda JavaScript, então o que veio pode estar incompleto.${cap.js.estilo ? '' : ' ' + saida}`);
         }
@@ -384,6 +398,7 @@ async function ghImportar(){
         else {
           s.origem = {url: cap.url, repo: ghRepoId(g), caminho: p};
           guardarOriginal(s); project.screens.push(s); novas.push(s);
+          for (const x of await conferirTela(s)) if (x.tipo !== 'local') avisos.push(`${p}: ${fraseFalta(x)}`);
           const resto = imagensFaltando(s);   // rede de segurança: endereço que ficou apontando para fora do projeto
           if (resto.length) avisos.push(`${p}: ${resto.length} imagem(ns) ficaram com endereço que só existe no repositório: ${resto.slice(0, 4).join('; ')}.`);
         }
@@ -396,4 +411,5 @@ async function ghImportar(){
   else if ((project.imagensRepo || []).length !== nRepo) { commit(); renderImagensRepo(); }
   if (!avisos.length) { $('#modal').classList.remove('on'); return toast(`${novas.length} tela(s) importada(s) do GitHub${ligou}`); }
   ghSt(`<b>${novas.length} tela(s) importada(s)${ligou}.</b><ul class="avisos">` + avisos.map(a => '<li>⚠ ' + esc(a) + '</li>').join('') + '</ul>');
+  $('#ghStatus')?.scrollIntoView({block: 'nearest'});
 }

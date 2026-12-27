@@ -5,7 +5,8 @@
   let origem = null;
   const focaveis = () => [...caixa.querySelectorAll('button,[href],input:not([type=hidden]),select,textarea,[tabindex]:not([tabindex="-1"])')].filter(n => !n.disabled && n.offsetParent !== null);
   const focarDentro = () => {
-    const t = caixa.querySelector('input:not([type=checkbox]),textarea') || focaveis()[0];
+    // [data-foco]: janela de instruções começa pelo título, não por um campo lá embaixo
+    const t = caixa.querySelector('[data-foco]') || [...caixa.querySelectorAll('input:not([type=checkbox]),textarea')].find(n => n.offsetParent !== null) || focaveis()[0];
     (t || caixa).focus?.({preventScroll: true});
   };
   new MutationObserver(() => {

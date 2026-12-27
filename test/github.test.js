@@ -26,7 +26,7 @@ const caso = (nome, fn) => test(nome, async () => {
 const abrirGithub = async page => { await page.click('#top [data-act=open]'); await page.click('#mbox [data-act=github]'); };
 const abrirModal = async (page, repo, token = '') => {
   await abrirGithub(page);
-  await page.fill('#ghRepo', repo); if (token) await page.fill('#ghTok', token);
+  await page.fill('#ghRepo', repo); if (token) { await page.click('#ghMais summary'); await page.fill('#ghTok', token); }
   await page.click('[data-act=ghlist]');
 };
 
@@ -73,6 +73,7 @@ caso('repositório privado: sem token explica o que fazer; com token usa a API a
   await abrirModal(page, 'dono/site');
   await page.waitForFunction(() => /privado, informe um token/.test(document.querySelector('#ghStatus').textContent));
   assert.equal(await page.locator('.ghrow').count(), 0);
+  assert.ok(await page.isVisible('#ghTok'), 'mostra onde colar o token');
 
   await page.fill('#ghTok', 'segredo');
   await page.click('[data-act=ghlist]');
@@ -119,6 +120,7 @@ caso('Importar pergunta computador ou GitHub, a aba Telas não repete o GitHub, 
   assert.deepEqual(await page.$$eval('#mbox .escolha b', b => b.map(x => x.textContent)), ['Do computador', 'Do GitHub', 'Por link', 'Navegar e capturar']);
   await page.click('#mbox [data-act=github]');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'ghRepo', 'o foco vai para o campo ao trocar de janela');
+  await page.click('#ghMais summary');
   await page.fill('#ghRepo', 'dono/site'); await page.fill('#ghTok', 'segredo'); await page.check('#ghLembrar');
   await page.click('[data-act=ghlist]');
   await page.waitForSelector('.ghrow');
@@ -247,7 +249,7 @@ caso('link de pull request que não existe avisa com o número', async ({ page }
 caso('o campo Branch preenchido vale mais que o link de pull request', async ({ page }) => {
   const chamadas = await simularGithub(page);
   await abrirGithub(page);
-  await page.fill('#ghRepo', 'https://github.com/dono/site/pull/7'); await page.fill('#ghRef', 'main');
+  await page.fill('#ghRepo', 'https://github.com/dono/site/pull/7'); await page.click('#ghMais summary'); await page.fill('#ghRef', 'main');
   await page.click('[data-act=ghlist]'); await page.waitForSelector('.ghrow');
   assert.match(await page.textContent('#ghStatus'), /\(main\)/);
   assert.ok(!chamadas.some(c => c.path.includes('/pulls/')), 'consultou o PR sem precisar');
@@ -273,7 +275,7 @@ caso('página montada por JavaScript: a importação avisa que o resultado vem d
   const status = await page.textContent('#ghStatus');
   assert.match(status, /index\.html: .*Tailwind.*sem (o )?estilo/, 'avisa que o visual vem de um script');
   assert.match(status, /index\.html: esta página tem muito JavaScript \(\d+ KB\)/, 'avisa que a tela é montada por JavaScript');
-  assert.match(status, /Por link[\s\S]*favorito[\s\S]*linha de comando/, 'diz o que usar no lugar');
+  assert.match(status, /Navegar e capturar[\s\S]*Por link[\s\S]*linha de comando/, 'diz o que usar no lugar');
   assert.doesNotMatch(status, /simples\.html/, 'página com um script pequeno não ganha aviso');
   assert.match(status, /Importar → Por link/, 'aponta o caminho pelo menu Importar, como os outros avisos');
   assert.doesNotMatch(status, /botão Capturar|Capturar → Por link/, 'um caminho só no texto (o botão Capturar do topo abre o mesmo diálogo)');
@@ -293,7 +295,7 @@ caso('shadow DOM declarativo da página não roda script nem busca CSS de fora n
 });
 
 caso('o diálogo do GitHub aponta o Por link pelo menu Importar, um caminho só', async ({ page }) => {
-  await abrirGithub(page);
+  await simularGithub(page); await abrirModal(page, 'dono/site'); await page.waitForSelector('.ghrow');
   const texto = await page.textContent('#mbox');
   assert.doesNotMatch(texto, /botão Capturar/);
   assert.match(texto, /Importar → Por link/);
