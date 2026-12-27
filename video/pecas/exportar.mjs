@@ -9,6 +9,8 @@ const nav = await v.janela('nav', { url: 'about:blank', barra: 'index.html' });
 const html = await f.evaluate(() => exportHTML());
 await nav.setContent(html, { waitUntil: 'networkidle' }); await nav.evaluate(() => document.fonts.ready);
 const no = s => v.no('estudio', f, s), BOTAO = '.screen:not([hidden]) [data-go]';
+// o código fica recolhido na janela de Exportar; no vídeo ele aparece aberto
+await f.evaluate(() => { const abrir = showExport; showExport = () => { abrir(); $('.codigo').open = true; }; });
 await v.gravar({ nome: 'exportar', fim: T.fim, capa: 10, mostra: [[0, 'estudio'], [T.abre, 'nav']],
   falas: [[.2, 'Terminou? <b>Exporte</b>'], [T.codigo[0] - .3, 'Sai um <b>HTML limpo</b>'], [T.abre + .2, 'Abre em <b>qualquer navegador</b>'], [T.clica - .5, 'E os botões <b>já funcionam</b>']],
   cam: [[0, INTEIRA], [T.exporta + .3, INTEIRA], [T.codigo[0], v.perto(no('#code'), 1.45, -260, -120)], [T.codigo[1], v.perto(no('#code'), 1.45, -260, 60)], [T.baixa - .3, v.perto(no('[data-act="dlhtml"]'), 1.2, -200, 200)], [T.abre, v.perto(no('[data-act="dlhtml"]'), 1.2, -200, 200)], [T.abre + .01, INTEIRA]],

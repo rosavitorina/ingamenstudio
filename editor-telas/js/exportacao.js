@@ -82,10 +82,17 @@ const SCRIPT_EXPORTADO = `
     addEventListener('resize', fit);
     fit();
   `;
+// Exportar: primeiro para que serve cada arquivo; o código fica recolhido, para quem quiser copiar
 function showExport(){
-  $('#mbox').innerHTML = `<div class="mtopo"><b>Exportar HTML (todas as telas num arquivo, com navegação)</b>
-    <button data-act="copycode">Copiar</button><button data-act="savejson" title="Baixa o projeto editável (.json) para abrir depois em Importar (Ctrl+S)">Baixar projeto (.json)</button><button data-act="dlpng" title="PNG a 300 dpi: impresso em 100%, sai do tamanho da régua">Baixar PNG (tamanho real)</button><button class="pri" data-act="dlhtml">Baixar index.html</button><button data-act="close">Fechar</button></div>
-    <textarea id="code" readonly spellcheck="false">${esc(exportHTML())}</textarea>`;
+  $('#mbox').innerHTML = `<div class="mtopo"><b>Exportar</b><button data-act="close">Fechar</button></div>
+    <div class="escolhas tres">
+      <button class="escolha" data-act="dlhtml"><b>Publicar o site</b><span>Um arquivo HTML com todas as telas e os cliques entre elas. Abre em qualquer navegador</span><small>Baixar index.html</small></button>
+      <button class="escolha" data-act="savejson"><b>Continuar depois</b><span>O projeto editável. Para voltar a ele, aqui ou em outro computador: Importar → Do computador</span><small>Baixar projeto (.json)</small></button>
+      <button class="escolha" data-act="dlpng"><b>Imprimir ou postar</b><span>A tela aberta como imagem, em 300 dpi. Impressa em 100%, sai do tamanho da régua</span><small>Baixar PNG (tamanho real)</small></button>
+    </div>
+    <details class="codigo"><summary>Ver o código HTML</summary>
+      <button data-act="copycode">Copiar código</button>
+      <textarea id="code" readonly spellcheck="false" aria-label="Código HTML exportado">${esc(exportHTML())}</textarea></details>`;
   $('#modal').classList.add('on');
 }
 function showHelp(){

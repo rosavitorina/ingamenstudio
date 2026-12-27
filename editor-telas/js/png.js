@@ -112,9 +112,9 @@ async function telaParaPng(id, dpi = 300){
 
 async function baixarPng(){
   const S = scr(), box = $('#mbox'); box.querySelector('.erro-png')?.remove();
-  const b = box.querySelector('[data-act="dlpng"]'), txt = b?.textContent; if (b) { b.disabled = true; b.textContent = 'Gerando PNG…'; }
+  const b = box.querySelector('[data-act="dlpng"]'), rot = b?.querySelector('small'), txt = rot?.textContent; if (b) { b.disabled = true; rot.textContent = 'Gerando PNG…'; }
   const r = await telaParaPng(S.id);
-  if (b) { b.disabled = false; b.textContent = txt; }
+  if (b) { b.disabled = false; rot.textContent = txt; }
   if (r.erro) { const p = document.createElement('p'); p.className = 'erro-png'; p.setAttribute('role', 'alert'); p.textContent = r.erro; box.firstElementChild.after(p); return; }
   download(nomePng(S, project.rulerUnit), r.blob, 'image/png');
 }

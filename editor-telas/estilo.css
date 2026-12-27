@@ -445,6 +445,12 @@ input[aria-invalid=true]{border-color:var(--cor-perigo);box-shadow:inset 0 0 0 1
 .colt .trp input{width:auto;margin:0}
 
 /* Janela Tema: quatro amostras; a escolhida fica marcada (borda + ✓, não só cor) */
+.escolhas.tres{grid-template-columns:repeat(3,1fr)}
+.escolhas.tres small{margin-top:auto;padding-top:8px;font:700 .6875rem var(--mono);color:var(--sakura)}
+#modal .codigo summary::before{color:var(--sakura)}
+#modal .codigo{margin:0;background:transparent;border-color:var(--ctl);border-radius:12px}
+.codigo button{margin:0 10px 8px}
+#modal .codigo textarea{display:block;width:calc(100% - 20px);margin:0 10px 10px;min-height:0;height:38vh}
 .escolhas.temas{margin-top:10px}
 .escolha.tema{flex-direction:row;align-items:center;gap:12px;min-height:4rem}
 .escolha.tema .amostra{position:relative;width:3.25rem;height:2.25rem;flex:none;border-radius:8px;border:1px solid #ffffff40}
@@ -487,7 +493,7 @@ input[aria-invalid=true]{border-color:var(--cor-perigo);box-shadow:inset 0 0 0 1
   #modal .box{width:calc(100vw - 16px);max-height:calc(100dvh - 16px);padding:14px;overflow:auto}
   #modal textarea{min-height:40dvh}
   #modal td{padding:6px 10px 6px 0;vertical-align:top}
-  .escolhas{grid-template-columns:1fr}
+  .escolhas,.escolhas.tres{grid-template-columns:1fr}
   #toast{bottom:calc(3.5rem + 12px);text-align:center}
 }
 /* Layout: mostra só a palavra; o seletor nativo fica transparente por cima e abre ao tocar */
