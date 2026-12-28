@@ -1,6 +1,6 @@
 # Vídeos
 
-Todos os vídeos prontos ficam em `video/prontos/`. Cada um é gerado quadro a quadro por um roteiro (precisa de `ffmpeg`).
+Todos os vídeos prontos ficam em `video/prontos/`. Só os que alguma página do site usa vão para o ar; os outros entram no `.assetsignore` (`test/publicado.test.js` confere). Cada um é gerado quadro a quadro por um roteiro (precisa de `ffmpeg`).
 
 | Vídeo | O que mostra | Onde aparece | Como gerar |
 |---|---|---|---|
