@@ -5,6 +5,7 @@ Verificado por testes automáticos (`test/estudio-*.test.js`): todo controle do 
 Código: `editor-telas/index.html` + `estilo.css` + `js/` (22 módulos, scripts clássicos para abrir direto por `file://`).
 
 ## Recursos além do básico
+- **HTML exportado**: a tela ocupa a largura da janela, sem passar do tamanho real, e rola quando é mais alta; a que cabe inteira fica no centro. Ir para outra tela volta ao topo.
 - **Agrupar** (Ctrl+G / Ctrl+Shift+G): elementos com o mesmo `group` se selecionam e se movem juntos; o JSON continua plano e o HTML exportado não muda.
 - **Réguas e guias**: arraste da régua para criar guias; elementos grudam nelas; devolva a guia à régua para apagar. Ficam só no editor (não vão para o export).
 - **Gradientes**: malha (4 cores nos cantos) e várias paradas de cor (linear, radial, cônico).

@@ -187,8 +187,8 @@ caso('as vistas são iframes isolados (sandbox sem allow-same-origin)', async pa
   assert.deepEqual(await page.$$eval('#previa iframe', fs => fs.map(f => f.getAttribute('sandbox'))), ['allow-scripts', 'allow-scripts']);
 });
 
-caso('exportHTML sem opções sai igual ao da main antes desta mudança, byte a byte', async page => {
-  // projeto fixo (ids e nomes fixos); o hash foi gerado com o código da main em f540863. Se uma mudança no HTML exportado
+caso('exportHTML sem opções sai igual ao valor de referência, byte a byte', async page => {
+  // projeto fixo (ids e nomes fixos); o hash foi gerado em 27/12/2026, quando a página exportada passou a rolar. Se uma mudança no HTML exportado
   // for de propósito, gere de novo com o mesmo projeto e troque o valor.
   const html = await page.evaluate(() => {
     project = { name: 'Fixo', screens: [
@@ -198,7 +198,7 @@ caso('exportHTML sem opções sai igual ao da main antes desta mudança, byte a 
     project.screens[0].els.forEach((e, i) => { e.id = 'e' + i; e.name = 'Peça ' + i; });
     return exportHTML('tA');
   });
-  assert.equal(createHash('sha256').update(html, 'utf8').digest('hex'), 'd2c890a060cda25e79688c5d0efedb9b794fd4cd3327cd2e08a639b8bef56304');
+  assert.equal(createHash('sha256').update(html, 'utf8').digest('hex'), 'f5813601c4348d2e9562c49a7c4d2153e37f726316c5b08c725a64490daeaf66');
 });
 
 caso('o script da prévia roda dentro da vista, sem erro de CSP', async page => {
