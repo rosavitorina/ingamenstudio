@@ -30,3 +30,17 @@ video/cenas
 video/cenas-h
 video/exemplo-ramen
 video/pecas
+# vídeos que nenhuma página do site usa (navegar.mp4 aparece no README, que o GitHub serve)
+video/prontos/como-foi-feito.mp4
+video/prontos/como-foi-feito-capa.jpg
+video/prontos/estudio.mp4
+video/prontos/importar.mp4
+video/prontos/importar-morgan.mp4
+video/prontos/importella-reel.mp4
+video/prontos/navegar.mp4
+video/prontos/reguas.mp4
+# geradores de imagem e a especificação do Studio
+docs/gerar-prints.mjs
+docs/spec-estudio.txt
+marca/gerar-favicon.mjs
+marca/gerar-icones.mjs
