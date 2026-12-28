@@ -43,7 +43,7 @@ input::placeholder { color: inherit; opacity: 1; }
 a { text-decoration: none; }
 li { list-style: none; }
 [data-go] { cursor: pointer; }
-${css.replace(/<\//g, '<\\/')}${animKeyframes(animsUsadas)}  </style>
+${opcoes.semAjuste ? '' : CSS_EXPORTADO}${css.replace(/<\//g, '<\\/')}${animKeyframes(animsUsadas)}  </style>
 </head>
 <body>
 ${body}  <script>${opcoes.semAjuste ? SCRIPT_PREVIA : SCRIPT_EXPORTADO}<\/script>
@@ -64,13 +64,24 @@ const SCRIPT_PREVIA = `
     var v = document.querySelector('.screen:not([hidden])');
     if (v) avisar(v);
   `;
+// Só no arquivo exportado: quem rola é a página, e o body cresce com a tela (com altura fixa, o centro cortaria o topo dela)
+const CSS_EXPORTADO = `html { overflow: hidden auto; }
+body { height: auto; min-height: 100%; overflow: visible; }
+.screen { transform-origin: 0 0; }
+`;
 const SCRIPT_EXPORTADO = `
-    // Escala a tela para caber na janela e troca de tela nos links
+    // Ajusta a tela à largura da janela (sem ampliar), rola se ela for mais alta e troca de tela nos links
     function fit() {
-      document.querySelectorAll('.screen:not([hidden])').forEach(function (s) {
-        var k = Math.min(1, innerWidth / s.offsetWidth, innerHeight / s.offsetHeight);
-        s.style.transform = 'scale(' + k + ')';
-      });
+      var d = document.documentElement, s = document.querySelector('.screen:not([hidden])');
+      if (!s) return;
+      var w = s.offsetWidth, h = s.offsetHeight;
+      d.style.overflowY = 'hidden';
+      // a barra de rolagem ocupa largura: decide se ela aparece antes de medir
+      if (h * Math.min(1, d.clientWidth / w) > d.clientHeight) d.style.overflowY = 'scroll';
+      var k = Math.min(1, d.clientWidth / w);
+      s.style.transform = 'scale(' + k + ')';
+      // scale não muda o espaço ocupado: a margem negativa desconta a sobra
+      s.style.margin = '0 ' + w * (k - 1) + 'px ' + h * (k - 1) + 'px 0';
     }
     document.addEventListener('click', function (e) {
       var t = e.target.closest('[data-go]');
@@ -78,6 +89,7 @@ const SCRIPT_EXPORTADO = `
       e.preventDefault();
       document.querySelectorAll('.screen').forEach(function (s) { s.hidden = s.id !== t.dataset.go; });
       fit();
+      scrollTo(0, 0);
     });
     addEventListener('resize', fit);
     fit();
