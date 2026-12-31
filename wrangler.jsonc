@@ -5,6 +5,8 @@
   "compatibility_date": "2026-12-01",
   "rules": [{ "type": "Text", "globs": ["**/captura.js"], "fallthrough": false }],
   "assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": ["/api/*", "/google904984929db2c554.html"] },
+  // Prévia de PR (wrangler preview) exige este bloco. Fica sem KV e navegador de propósito: não gasta a cota do site.
+  "previews": {},
   "browser": { "binding": "BROWSER" },
   "kv_namespaces": [{ "binding": "LIMITE", "id": "a4857ae347124c8aad9d6d6f637dfdc2" }]
 }
