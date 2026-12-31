@@ -60,7 +60,7 @@ const ARQUIVOS = [
   "editor-telas/js/vinculos.js",
   "marca/costura.png",
   "marca/fontes/courier-prime-bold.woff2",
-  "marca/fontes/dela-400.woff2",
+  "marca/fontes/dela-400.woff2","marca/fontes/kaisei-700.woff2",
   "marca/fontes/mincho-500.woff2",
   "marca/fontes/mincho-800.woff2",
   "marca/icone-192.png",
