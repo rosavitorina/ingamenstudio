@@ -21,6 +21,7 @@
 /* Fontes orientais (SIL Open Font License, ver marca/fontes/OFL-*.txt), recortadas só com os caracteres que a página usa */
 @font-face{font-family:Mincho;src:url("marca/fontes/mincho-500.woff2") format("woff2");font-weight:500;font-display:swap}
 @font-face{font-family:Mincho;src:url("marca/fontes/mincho-800.woff2") format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:Kaisei;src:url("marca/fontes/kaisei-700.woff2") format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:Dela;src:url("marca/fontes/dela-400.woff2") format("woff2");font-weight:400;font-display:swap}
 :root{
   --serifa:Mincho,"Yu Mincho","Hiragino Mincho ProN",Georgia,serif;
@@ -271,6 +272,18 @@ code{font-family:var(--mono);font-size:.9em}
 #comparar a{color:var(--bordo);text-underline-offset:4px}
 
 /* ===== como foi feito ===== */
+#nome{padding:0 0 110px;text-align:center}
+#nome h2{margin:0 0 36px;font:800 clamp(2.25rem,4.4vw,3.75rem)/1 var(--serifa);letter-spacing:-.03em}
+#nome h2 em{font:400 .82em/1 var(--bloco);font-style:normal;color:var(--hanko-tinta)}
+#nome .soma{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:20px 48px;margin:0 0 28px}
+#nome .soma span{display:grid;gap:10px;font-weight:700}
+#nome .soma b{font:400 clamp(3.5rem,9vw,6rem)/1 var(--bloco);color:var(--hanko-tinta)}
+#nome .soma i{font:400 2.5rem/1 var(--mono);font-style:normal}
+#nome .inteira{display:grid;gap:10px;margin:8px 0 30px;font-weight:700}
+#nome .inteira b{font:700 clamp(3rem,11vw,5.5rem)/1.1 Kaisei,var(--serifa);letter-spacing:.06em}
+#nome p:last-child{margin:0;font-size:1.2rem}
+#nome .soma .kj{font:800 clamp(3.5rem,9vw,6rem)/1 var(--serifa)}
+@media (max-width:560px){#nome .soma{flex-direction:column}}
 #feito{position:relative;overflow:hidden;background:var(--bordo-noite);background-image:var(--flores);background-size:180px;color:var(--sakura-claro);padding:120px 0}
 #feito .kanji{position:absolute;right:-2vw;bottom:-4vw;font:400 min(30vw,420px)/.8 var(--bloco);color:#f7c6d30a;-webkit-text-stroke:1.5px #f7c6d333;pointer-events:none;user-select:none}
 #feito .rotulo{display:flex;align-items:center;gap:14px;color:var(--sakura)}
@@ -569,6 +582,15 @@ footer .assinatura{display:block;margin:24px 0 -.2em;font:700 22vw/.8 var(--nome
         </tbody>
       </table>
       <p>Levantamento de dezembro de 2026; recursos e preços mudam. Figma e Webflow são marcas dos seus donos, sem ligação com o Ingamen Studio. <a href="alternativa-ao-figma/">Quando usar cada um: Ingamen Studio ou Figma</a></p>
+    </div>
+  </section>
+
+  <section id="nome" aria-labelledby="t-nome">
+    <div class="miolo">
+      <h2 id="t-nome">De onde vem <em>o nome.</em></h2>
+      <p class="soma"><span><b>in</b> de dentro</span><i aria-hidden="true">+</i><span><b class="kj" lang="ja">画面</b> gamen, tela em japonês</span></p>
+      <p class="inteira"><b lang="ja">イン画面</b> <span>a palavra inteira, inventada por nós</span></p>
+      <p>Ingamen é dentro da tela: você traz um site e mexe nele por dentro.</p>
     </div>
   </section>
 

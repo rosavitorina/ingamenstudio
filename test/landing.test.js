@@ -276,6 +276,8 @@ test('kanji decorativos em cada seção e escondidos do leitor de tela', () => c
   const expostos = await page.$$eval('.kanji, .hanko, .vertical, .assinatura, .faixa-nome', els => els.filter(e => !e.closest('[aria-hidden="true"]')).map(e => e.className));
   assert.deepEqual(expostos, []);
   assert.match(await page.textContent('footer .assinatura'), /ingamen/);
+  assert.match(await page.textContent('#nome'), /in de dentro[^]*gamen, tela[^]*イン画面/);
+  assert.ok(await page.evaluate(async () => (await document.fonts.load('700 40px Kaisei', 'イン画面')).length), 'fonte da palavra inteira');
 }));
 
 // ===== gaveta, topo preto =====
